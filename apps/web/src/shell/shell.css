@@ -1,0 +1,62 @@
+/* Каркас приложения. Стили bcc-design лежат в @layer bcc-design-layer, поэтому эти правила их перекрывают. */
+
+.pf-shell { display: flex; min-height: 100vh; background: var(--b-color-object-bg-neutral-weak-50); }
+
+.pf-shell__sidebar {
+  position: sticky; top: 0; height: 100vh; flex-shrink: 0; width: 264px !important;
+  border-right: 1px solid var(--b-color-stroke-neutral-strong-100);
+  overflow-y: auto;
+}
+.pf-shell__main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pf-shell__header { position: sticky; top: 0; z-index: 50; }
+.pf-shell__header .bcc-header-desktop__container { background: var(--b-color-object-bg-neutral-weak-0); }
+.pf-shell__header .bcc-header-desktop__left_custom { align-items: stretch; }
+.pf-shell__header .bcc-header-desktop__item-text_avatar { flex: 0 1 auto; width: auto; max-width: 220px; }
+.pf-shell__content { flex: 1; padding: 32px 40px 64px; }
+.pf-container { max-width: 1280px; margin: 0 auto; }
+
+/* Логотип в сайдбаре */
+.pf-brand { display: flex; align-items: center; gap: 10px; }
+.pf-brand__product {
+  font-family: var(--b-font-family-heading); font-weight: 700; font-size: 17px; letter-spacing: 0.01em;
+  color: var(--b-color-text-neutral-strong-900); padding-left: 10px; border-left: 1px solid var(--b-color-stroke-neutral-strong-200);
+}
+
+/* Левая часть шапки */
+.pf-header-left { display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; height: 40px; }
+.pf-header-left__title { display: flex; flex-direction: column; min-width: 0; }
+.pf-header-left__name { font-size: 16px; line-height: 20px; font-weight: 700; color: var(--b-color-text-neutral-strong-900); white-space: nowrap; }
+.pf-header-left__caption { font-size: 13px; line-height: 18px; color: var(--b-color-text-neutral-strong-600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-header-left__controls { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.pf-header-left__label { font-size: 13px; color: var(--b-color-text-neutral-strong-600); white-space: nowrap; }
+
+/* Переключатель роли */
+.pf-role-switch {
+  display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px;
+  background: var(--b-color-object-bg-neutral-weak-100);
+}
+.pf-role-switch__btn {
+  border: 0; cursor: pointer; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500;
+  padding: 6px 14px; border-radius: 9px; background: transparent; color: var(--b-color-text-neutral-strong-700);
+  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.pf-role-switch__btn:hover { color: var(--b-color-text-neutral-strong-900); }
+.pf-role-switch__btn--active {
+  background: var(--b-color-object-bg-neutral-weak-0); color: var(--b-color-text-neutral-strong-900); font-weight: 600;
+  box-shadow: 0 1px 2px rgba(20, 21, 24, 0.12), 0 1px 6px rgba(20, 21, 24, 0.06);
+}
+.pf-role-switch__btn:focus-visible { outline: 2px solid var(--b-color-stroke-focus-strong-500); outline-offset: 1px; }
+
+/* Аватар в блоке пользователя */
+.pf-avatar {
+  display: grid !important; place-items: center; font-size: 13px; font-weight: 700; color: #fff;
+  background: var(--b-color-object-bg-brand-strong-500);
+}
+.pf-avatar--reviewer { background: var(--b-color-object-bg-inverse-strong-800); }
+
+/* Витрина /dev/components */
+.pf-dev-section { margin-bottom: 40px; }
+.pf-dev-section > h2 { font-family: var(--b-font-family-heading); font-size: 20px; line-height: 26px; margin: 0 0 4px; color: var(--b-color-text-neutral-strong-900); }
+.pf-dev-section > p { margin: 0 0 16px; color: var(--b-color-text-neutral-strong-600); font-size: 14px; }
+.pf-dev-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.pf-dev-tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

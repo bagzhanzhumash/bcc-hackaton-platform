@@ -1,2 +1,8 @@
-html, body, #root { height: 100%; margin: 0; }
-body { background: var(--b-color-bg-neutral-weak-50, #f5f6f8); }
+html, body, #root { min-height: 100%; margin: 0; }
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--b-color-object-bg-neutral-weak-50, #f4f5fa);
+  color: var(--b-color-text-neutral-strong-900, #2d2e32);
+  font-family: var(--b-font-family-sans, 'SuisseIntl', sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
