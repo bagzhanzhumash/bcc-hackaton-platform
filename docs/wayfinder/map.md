@@ -13,6 +13,7 @@ title: BCC Preflight — платформа проверки мини-прило
 - Глоссарий — `CONTEXT.md` в корне; соблюдать термины.
 - Стек: npm workspaces; `apps/web` (Vite + React + TS + `bcc-design` 4.4.17 из Nexus BCC), `apps/api` (Node + Hono, мок-провайдеры), `apps/demo-miniapp` (H5 Coffee Go с подложенными багами), `packages/shared` (общие типы/контракт).
 - UI только на `bcc-design` (Storybook: https://dev-bcc-design-frontend-arcade-storybook.apps.dev-okd-1-dc-1-d.clouds.bcc.kz). Установка пакета работает только из сети банка.
+- **Фронт и дизайн — скиллы в рамках bcc-design**: агенты фронта до начала кода вызывают Skill `ui-ux-pro-max:ui-ux-pro-max` (UX-правила, доступность, формы, таблицы) и `frontend-design:frontend-design` (иерархия, композиция, шлифовка); ревью UX идёт по чек-листу ui-ux-pro-max. Визуальный язык (компоненты, токены, шрифты, иконки) — только bcc-design/Storybook; палитры, шрифты и «стили» из скиллов не используем. Регламент — `docs/research/design-approach.md`.
 - Роли — переключатель Партнёр/Проверяющий в шапке (Keycloak позже).
 - Тесты — `@playwright/test` в репо (Playwright MCP недоступен).
 - Контекст продукта: артефакт Preflight (https://claude.ai/artifact/JcETCbhv3yuGKjktPuZCpd) — основная часть верна, детали могут расходиться.
