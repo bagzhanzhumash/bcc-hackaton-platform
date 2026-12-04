@@ -124,6 +124,8 @@ export interface Evidence {
   content?: string;
   caption: string;
   platform?: Platform;
+  /** Кадр уже содержит рамку устройства/симулятора (например, QA-сервис BCCGalaxy) — не оборачивать в «рамку телефона». */
+  deviceFramed?: boolean;
 }
 
 export interface CodeLocation {

@@ -6,6 +6,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { HttpError } from './lib/http.js';
+import { serveQaMedia } from './providers/preflightQa/index.js';
 import { buildSeed } from './seed.js';
 import { issueToken, verifyOwnership } from './services/ownership.js';
 import type { RunOrchestrator } from './services/runOrchestrator.js';
@@ -79,6 +80,9 @@ export function createApp(orchestrator: RunOrchestrator) {
     const partner = c.req.query('partner');
     return c.json(partner ? getPartnerRun(run, partner) : run);
   });
+
+  // Медиа-доказательства QA-сервиса (скриншоты шагов и видео): QA_DIR/runs/:run/artifact/site/media/:file
+  app.get('/api/qa-media/:run/:file', (c) => serveQaMedia(c.req.param('run'), c.req.param('file'), c.req.header('range')));
 
   app.post('/api/ownership/token', async (c) => {
     const body = await readOptionalJson(c.req);

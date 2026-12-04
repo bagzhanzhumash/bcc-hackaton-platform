@@ -61,13 +61,15 @@ function VideoEvidence({ ev }: { ev: Evidence }) {
   useEffect(() => setFailed(false), [ev.url]);
   return (
     <div className="pf-ev__item pf-ev__item--video">
-      <PhoneFrame platform={ev.platform}>
-        {failed || !ev.url ? (
+      {(() => {
+        const body = failed || !ev.url ? (
           <EvidencePending kind="video" />
         ) : (
           <video className="pf-phone__video" src={ev.url} controls preload="metadata" playsInline onError={() => setFailed(true)} />
-        )}
-      </PhoneFrame>
+        );
+        // Запись симулятора уже с рамкой устройства — без второй рамки.
+        return ev.deviceFramed ? <div className="pf-shot pf-shot--device">{body}</div> : <PhoneFrame platform={ev.platform}>{body}</PhoneFrame>;
+      })()}
       <Caption ev={ev} icon={<IconPlay size={14} />} />
     </div>
   );
@@ -155,7 +157,8 @@ export function EvidenceViewer({ evidence, className }: EvidenceViewerProps) {
             return (
               <div className={`pf-ev__item ${wide ? 'pf-ev__item--wide' : ''}`} key={`s-${i}`}>
                 {/* Широкие кадры («Инспектор Preflight») — без рамки телефона, иначе их не прочитать. */}
-                {wide ? <div className="pf-shot">{inner}</div> : <PhoneFrame platform={ev.platform}>{inner}</PhoneFrame>}
+                {/* Кадры с собственной рамкой устройства (QA-сервис в BCCGalaxy) — тоже без второй рамки. */}
+                {wide || ev.deviceFramed ? <div className={`pf-shot ${!wide ? 'pf-shot--device' : ''}`}>{inner}</div> : <PhoneFrame platform={ev.platform}>{inner}</PhoneFrame>}
                 <Caption ev={ev} icon={<IconImage size={14} />} />
               </div>
             );

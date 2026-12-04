@@ -1,7 +1,8 @@
 /**
  * BCC Preflight API. Запуск: npm run dev -w apps/api (порт 8787, переопределяется PORT).
  * Env: PREFLIGHT_RUN_SECONDS (длительность мок-прогона, по умолчанию 75),
- *      SECURITY_PROVIDER / QA_PROVIDER = mock|http (+ SECURITY_API_URL / QA_API_URL),
+ *      SECURITY_PROVIDER = mock|http, QA_PROVIDER = auto|mock|preflight-qa|http (+ SECURITY_API_URL / QA_API_URL),
+ *      QA_DIR / QA_RUN / QA_LIVE — QA-сервис Диаса (см. apps/api/README.md),
  *      PREFLIGHT_DB_FILE (путь к JSON-базе, по умолчанию apps/api/data/db.json).
  */
 import { serve } from '@hono/node-server';

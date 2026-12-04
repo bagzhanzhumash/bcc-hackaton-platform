@@ -2,14 +2,17 @@
  * Сидовые данные (демо). Даты — относительно текущего времени сервера.
  * Первые три заявки принадлежат DEMO_PARTNER. SUB-1006 стоит в auto_check — её прогон запускается вживую при старте.
  * Все данные демонстрационные: домены *.demo.bcc.kz, логины demo-*, без реальных ПДн.
+ * SUB-1008 «BCC Hackathon Starter» — реальный прогон QA-сервиса Диаса (QA_DIR, issue #13) + мок ИБ;
+ * если каталог QA недоступен, заявка пропускается с предупреждением.
  */
 import type { CheckRun, ReviewDecision, StatusEvent, Submission } from '@preflight/shared';
 import { DEMO_PARTNER, VERDICT_LABEL } from '@preflight/shared';
 import { addDays, ago, iso, isoDate } from './lib/util.js';
 import { simulateCompleted } from './providers/mock/index.js';
+import { simulateQaImportCompleted, tryLoadQaRun, type QaRunData } from './providers/preflightQa/index.js';
 import { SEED_PROFILES, type FindingProfile } from './providers/mock/profiles.js';
 import { bySeverity, computeCounts, computeVerdict } from './services/verdict.js';
-import { hashPassword, type DbShape } from './store.js';
+import { SEED_VERSION, hashPassword, type DbShape } from './store.js';
 
 const REVIEWER = 'Проверяющий BCC (демо)';
 
@@ -65,6 +68,77 @@ function finish(sub: Submission): Submission {
   sub.createdAt = sub.history[0]?.at ?? iso(Date.now());
   sub.updatedAt = sub.history.at(-1)?.at ?? sub.createdAt;
   return sub;
+}
+
+/** Сценарии словами для SUB-1008 — кратко из scenarios.json прогона QA: по одному сценарию каждой темы. */
+function starterScenarios(qa: QaRunData): string {
+  const seen = new Set<string>();
+  const picked: string[] = [];
+  for (const sc of qa.scenarios) {
+    const prefix = sc.id.split('-')[0];
+    if (seen.has(prefix)) continue;
+    seen.add(prefix);
+    picked.push(sc.title);
+  }
+  const total = qa.scenarios.length || qa.report.counts?.scenarios || qa.report.results.length;
+  return [...picked.slice(0, 12), `…и другие — всего сценариев в прогоне QA: ${total}.`].join('\n');
+}
+
+/** SUB-1008 «BCC Hackathon Starter»: прогон завершён с реальными данными QA Диаса + мок ИБ (чисто). */
+function starterSubmission(qa: QaRunData, now: number): { sub: Submission; run: CheckRun } {
+  const s = base({
+    id: 'SUB-1008',
+    appName: 'BCC Hackathon Starter',
+    partnerName: 'Организаторы хакатона BCC',
+    partnerContact: 'starter@hackathon.demo',
+    category: 'services',
+    description:
+      'Стартовый шаблон мини-приложения хакатона BCC: оплата, счёт в ресторане, корзина и каталог партнёров, AI-помощник, мосты платформы и согласия. ' +
+      `Проверен реальным прогоном QA-сервиса (${qa.runId}) в симуляторе BCCGalaxy на профилях iOS и Android.`,
+    sourceType: 'mpaas',
+    mpaasAppId: 'bcc-hackathon-starter',
+    packageSizeMb: 3.8,
+    platforms: ['ios', 'android'],
+    permissions: ['payment', 'auth', 'share', 'geo'],
+    scenarios: starterScenarios(qa),
+  });
+  const version = '1.0.0';
+  const id = 'RUN-1008-1';
+  const generated = Date.parse(qa.report.generatedAt ?? '');
+  // Время прогона — реальное время отчёта QA (если оно в будущем относительно часов сервера — час назад).
+  const finishedQa = Number.isFinite(generated) && generated < now ? generated : ago({ hours: 1 }, now);
+  const probe = simulateQaImportCompleted(qa, id, 0);
+  const startedAt = finishedQa - probe.totalMs;
+  const { status: qaStatus } = simulateQaImportCompleted(qa, id, startedAt);
+  const ctx = { runId: id, runNumber: 1, startedAt: new Date(startedAt), isResubmission: false };
+  const { security, totalMs: secMs } = simulateCompleted(s, version, ctx, SEED_PROFILES.clean);
+  const checks = [...security.checks, ...qaStatus.checks];
+  const findings = [...security.findings, ...qaStatus.findings].sort(bySeverity);
+  const progress = [security.progress, qaStatus.progress];
+  const run: CheckRun = {
+    id,
+    submissionId: s.id,
+    number: 1,
+    version,
+    state: 'done',
+    startedAt: iso(startedAt),
+    finishedAt: iso(startedAt + Math.max(probe.totalMs, secMs)),
+    progress,
+    checks,
+    findings,
+    verdict: computeVerdict(findings, checks, progress, s.permissions),
+    counts: computeCounts(checks, findings),
+    timeline: [...security.timeline, ...qaStatus.timeline].sort((a, b) => a.at.localeCompare(b.at)),
+  };
+  const submittedAt = startedAt - 60_000;
+  s.versions = [{ version, submittedAt: iso(submittedAt), changelog: 'Первая версия стартового шаблона для супераппа BCC.', runId: id }];
+  s.history = [
+    ev(submittedAt - 20 * 60_000, 'draft', 'partner', 'Черновик заявки создан'),
+    ev(submittedAt, 'auto_check', 'partner', `Заявка подана: версия ${version}`),
+    ev(Date.parse(run.finishedAt!), 'in_review', 'system', `Автопроверка №1 завершена: ${VERDICT_LABEL[run.verdict!]}`),
+  ];
+  s.status = 'in_review';
+  return { sub: finish(s), run };
 }
 
 const doneAt = (run: CheckRun) => Date.parse(run.finishedAt!);
@@ -298,9 +372,21 @@ export function buildSeed(now = Date.now()): DbShape {
     runs.push(r);
   }
 
+  // ── SUB-1008 «BCC Hackathon Starter» 1.0.0 (mPaaS) — на ревью, реальный прогон QA Диаса ──
+  {
+    const { data: qa, error } = tryLoadQaRun();
+    if (qa) {
+      const { sub, run } = starterSubmission(qa, now);
+      submissions.push(sub);
+      runs.push(run);
+    } else {
+      console.warn(`[seed] SUB-1008 «BCC Hackathon Starter» пропущена: прогон QA недоступен — ${error}`);
+    }
+  }
+
   // Пароли тестовых клиентов сида — только хэш (демо-пароль не хранится открытым текстом).
   const demoHash = hashPassword('demo-password');
   const secrets: DbShape['secrets'] = Object.fromEntries(submissions.map((s) => [s.id, { A: demoHash, B: demoHash }]));
 
-  return { schema: 1, seq: 1007, submissions, runs, secrets };
+  return { schema: 1, seedVersion: SEED_VERSION, seq: 1008, submissions, runs, secrets };
 }

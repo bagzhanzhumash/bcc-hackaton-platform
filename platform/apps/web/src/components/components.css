@@ -205,6 +205,9 @@
   border: 1px solid var(--b-color-stroke-neutral-strong-100); background: var(--b-color-object-bg-neutral-weak-100);
 }
 .pf-shot .pf-phone__img { object-fit: contain; }
+/* Кадр уже с рамкой устройства (симулятор BCCGalaxy): вертикальный, без второй рамки и подложки. */
+.pf-shot--device { aspect-ratio: 9 / 19; border: none; background: transparent; border-radius: 8px; }
+.pf-shot--device .pf-phone__video { width: 100%; height: 100%; object-fit: contain; }
 .pf-shot:hover .pf-phone__zoom { opacity: 1; }
 .pf-ev__cap { font-size: 12px; line-height: 16px; color: var(--b-color-text-neutral-strong-700); }
 .pf-ev__cap-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }

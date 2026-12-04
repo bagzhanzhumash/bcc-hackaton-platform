@@ -8,8 +8,16 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CheckRun, Submission } from '@preflight/shared';
 
+/**
+ * Версия демо-сида. Увеличивайте при любом изменении seed.ts: база со старой версией
+ * при старте пересоздаётся, чтобы на демо-машине не остались устаревшие данные.
+ */
+export const SEED_VERSION = 3;
+
 export interface DbShape {
   schema: 1;
+  /** Версия сида, из которого создана база (см. SEED_VERSION). */
+  seedVersion?: number;
   /** Последний выданный номер заявки (SUB-<seq>). */
   seq: number;
   submissions: Submission[];
@@ -21,7 +29,7 @@ export interface DbShape {
 const DATA_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'data');
 const DB_FILE = process.env.PREFLIGHT_DB_FILE ? resolve(process.env.PREFLIGHT_DB_FILE) : resolve(DATA_DIR, 'db.json');
 
-let db: DbShape = { schema: 1, seq: 1000, submissions: [], runs: [], secrets: {} };
+let db: DbShape = { schema: 1, seedVersion: SEED_VERSION, seq: 1000, submissions: [], runs: [], secrets: {} };
 let saveTimer: NodeJS.Timeout | undefined;
 
 export const store = {
@@ -35,6 +43,10 @@ export const store = {
     try {
       const parsed = JSON.parse(readFileSync(DB_FILE, 'utf8')) as DbShape;
       if (parsed?.schema !== 1 || !Array.isArray(parsed.submissions) || !parsed.submissions.length) return false;
+      if (parsed.seedVersion !== SEED_VERSION) {
+        console.warn(`[store] сид обновился (${parsed.seedVersion ?? 1} → ${SEED_VERSION}) — пересоздаю демо-данные`);
+        return false;
+      }
       db = parsed;
       return true;
     } catch (e) {
