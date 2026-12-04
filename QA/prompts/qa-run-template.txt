@@ -1,0 +1,6 @@
+Run id: <runId>
+Target: mPaaS project at <path>   |   H5 link: <url> (ownership confirmed)
+Profiles: ios, android
+Test clients: A <phone>, B <phone> (sandbox accounts; passwords in env PREFLIGHT_CLIENT_A / _B, do not print them)
+What the app does, in the partner's words:
+<for example: "Заказать капучино и круассан, оплатить. Открыть историю заказов. Отменить заказ до готовности.">

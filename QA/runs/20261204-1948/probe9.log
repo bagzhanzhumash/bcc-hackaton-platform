@@ -1,0 +1,36 @@
+IDE запущена с проектом ~/Downloads/bcc-hackathon-starter. Жду симулятор до 3 минут…
+
+##### A. сумма: клик и клавиатура
+блок поля: <div class="a-view bcc-input-2"><div class="a-view bcc-input-2__inputContainer"><div class="a-view bcc-input-2__valueArea bcc-input-2__valueArea_floated"><div class="a-view bcc-input-2__label bcc-input-2__label_active"><div role="" aria-level="" aria-label="" class="a-view bcc-typography bcc-typography_type_text bcc-typography_size_14 bcc-typography_weight_medium bcc-typography_style_normal">Сумма</div></div><div class="a-view input-2-masked-overlay"><div class="a-view input-2-masked-overlay__char">2</div><div class="a-view input-2-masked-overlay__char"> </div><div class="a-view input-2-masked-overlay__char">5</div><div class="a-view input-2-masked-overlay__char">0</div><div class="a-view input-2-masked-overlay__char">0</div><div class="a-view input-2-masked-overlay__caret ">|</div><div class="a-view input-2-masked-overlay__suffix">₸</div></div><div class="a-input input-2-masked-overlay__realInput"><div class="a-input-wrap"><input class="a-input-content" maxlength="140" type="number" pattern="[0-9]*" inputmode="numeric" enterkeyhint="done"></div></div></div></div></div>
+старт → amount=2500 value=2500 active= caret=0 экран= ¦ Сумма ¦ 2 ¦   ¦ 5 ¦ 0 ¦ 0 ¦ ₸ ¦ Оплата ¦ О
+ОШИБКА locator.click: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('.input-2-masked-overlay')[22m
+
+##### B. «плюс» в шторке товара
+степперы html: <div class="a-view input-2-amount__steppers  "><div class="a-view input-2-amount__stepper "><span class="a-text icon-minusoutlined bcc-icon  a-text-no-space" style="user-select: none; --icon-size: 20px;"></span></div><div class="a-view input-2-amount__stepper "><span class="a-text icon-plusoutlined bcc-icon  a-text-no-space" style="user-select: none; --icon-size: 20px;"></span></div></div>
+после плюс (nth 1): draftQty 1
+ещё плюс: draftQty 1
+минус (nth 0): draftQty 1 | кнопка: В корзину · 1 500 ₸
+
+##### C. анкета, шаг 2: город
+шаг 2, экран: О себе ¦ Работа ¦ Согласие ¦ Занятость ¦ По найму ¦ Есть трудовой договор ¦ ИП или самозанятый ¦ Пенсионер ¦ Город ¦ Доход в месяц ¦ 0 ¦ ₸ ¦ После вычета налогов ¦ Заявка на кредит ¦ Назад ¦ Дальше ¦ Алматы ¦ Астана ¦ Шымкент ¦ Караганда ¦ Актобе ¦ Павлодар ¦ Усть-Каменогорск ¦ Атырау
+select html: <div id="select-fbc46733-1de9-4c23-a5c0-b930b2ffc445" class="a-view "><div class="a-view "><div class="a-view bcc-input-2"><div class="a-view bcc-input-2__inputContainer"><div class="a-view bcc-input-2__valueArea bcc-input-2__valueArea_labelResting"><div class="a-view bcc-input-2__label"><div role="" aria-level="" aria-label="" class="a-view bcc-typography bcc-typography_type_text bcc-typography_size_16 bcc-typography_weight_regular bcc-typography_style_normal">Город</div></div><div class="a-view input-2__nativeField input-2__nativeField_readonly"><span class="a-text input-2__nativeField__placeholder a-text-no-space" style="user-select: none;"></span></div></div><div class="a-view bcc-input-2__icons"><span class="a-text icon-down-1 bcc-icon  a-text-no-space" style="user-select: none; --icon-size: 24px;"></span></div></div></div></div></div>
+после тапа, экран: О себе ¦ Работа ¦ Согласие ¦ Занятость ¦ По найму ¦ Есть трудовой договор ¦ ИП или самозанятый ¦ Пенсионер ¦ Город ¦ Доход в месяц ¦ 0 ¦ ₸ ¦ После вычета налогов ¦ Заявка на кредит ¦ Назад ¦ Дальше ¦ Алматы ¦ Астана ¦ Шымкент ¦ Караганда ¦ Актобе ¦ Павлодар ¦ Усть-Каменогорск ¦ Атырау
+city: "Алматы" | экран: О себе ¦ Работа ¦ Согласие ¦ Занятость ¦ По найму ¦ Есть трудовой договор ¦ ИП или самозанятый ¦ Пенсионер ¦ Город ¦ Алматы ¦ Доход в месяц ¦ 0 ¦ ₸ ¦ После вычета налогов ¦ Заявка на кредит ¦ Назад ¦ Дальше ¦ Алматы ¦ Астана ¦ Шымкент ¦ Караганда ¦ Актобе ¦ Па
+поле дохода: 1
+income: 50000 | errors: {"income":"Минимальный доход — 85 000 ₸"}
+шаг: 2 | экран: О себе ¦ Работа ¦ Согласие ¦ Кредит ¦ 1 000 000 ¦ ₸ ¦ на 24 мес. ¦ Заёмщик ¦ Иванов Иван ¦ Алматы · По найму ¦ Согласен на проверку в кредитном бюро ¦ Без согласия банк не рассмотрит заявку ¦ Заявка на кредит ¦ Назад ¦ Отправить заявку
+без согласия: {"consent":"Нужно согласие"} | экран: ¦ на 24 мес. ¦ Заёмщик ¦ Иванов Иван ¦ Алматы · По найму ¦ Согласен на проверку в кредитном бюро ¦ Без согласия банк не рассмотрит заявку ¦ Нужно согласие ¦ Заявка на кредит ¦ Назад ¦ Отправить заявку
+после отправки: · По найму ¦ Согласен на проверку в кредитном бюро ¦ Без согласия банк не рассмотрит заявку ¦ Заявка на кредит ¦ Назад ¦ Отправить заявку ¦ Заявка отправлена ¦ Ответ придёт в течение 15 минут ¦ Готово | route: tools/examples/form/index
+после «Готово» route: demo/home/index
+
+##### D. каталог: шторки сортировки и кэшбэка (с чистого экрана)
+через 1000 мс: sheetMode="sort" «Сортировка» в DOM=1 видима=true «По алфавиту»=1
+через 3000 мс: sheetMode="sort" «Сортировка» в DOM=1 видима=true «По алфавиту»=1
+через 6000 мс: sheetMode="sort" «Сортировка» в DOM=1 видима=true «По алфавиту»=1
+шторка html: нет bottom-sheet в DOM
+хвост экрана: райк» ¦ 5,2 км ¦ 9 ¦ % ¦ Клиника «Здоровье» ¦ 4 км ¦ 8 ¦ % ¦ Такси «Жол» ¦ Онлайн ¦ 7 ¦ % ¦ Аптека Плюс ¦ 1,2 км ¦ 5 ¦ % ¦ Заправка «Qazaq Oil» ¦ 0,9 км ¦ 3 ¦ % ¦ Партнёры с кэшбэком ¦ Сортировка ¦ Сначала больший кэшбэк ¦ Сначала ближе ¦ По алфавиту
+
+консоль: 1 [
+ "warning: setData(...) can only update a mounted component. This usually means you called setData(...) on a unmounted component. Please check the code for the \"/node_modules/@bcc/bcc-design-miniapp/src/dialogs/"
+]
+exit 0
