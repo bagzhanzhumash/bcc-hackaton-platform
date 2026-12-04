@@ -1,0 +1,20 @@
+node_modules/
+.env
+.claude/settings.local.json
+
+# Улики и сырые результаты прогонов: сотни мегабайт, локальные пути.
+runs/playwright-report/
+runs/test-results/
+runs/*/evidence/
+runs/*/evidence-smoke/
+runs/*/crawl-*/
+runs/*/gemma/*/
+runs/*/*.png
+runs/*/*.log
+!runs/*/probe*.log
+runs/*/explore-*.json
+runs/*/rerun*.json
+runs/*/tests-final.json
+runs/*/smoke.json
+runs/*/status.json
+runs/*/artifact/site-files.json

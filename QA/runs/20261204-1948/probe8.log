@@ -1,0 +1,84 @@
+IDE запущена с проектом ~/Downloads/bcc-hackathon-starter. Жду симулятор до 3 минут…
+
+##### A. сумма на оплате
+inputs: ["a-input-content|type=number|mode=numeric|max=140|ro=false|val=2500|vis=true"]
+поле по подписи найдено: 1
+кнопка html: <div><div class="a-view bcc-page-layout_actions g-root_theme_bcc-light  bcc-page-layout_actions--island " style="--page-layout-bottom-inset: 0px; bottom: 48px; --page-layout-actions-offset: 48px;"><div class="a-view "><a role="button" class="a-button bcc-button bcc-button_fill bcc-button-accent bcc-button-accent_variant_primary bcc-button-accent_size_600"><span class="a-text bcc-button__text a-text-no-space" style="user-select: none;">Оплатить</span></a></div></div></div>
+fill("777") → amount=2500 value=2500 экран: Кофейня «Зерно» ¦ Заказ № 1001 ¦ Сумма ¦ 2 ¦   ¦ 5 ¦ 0 ¦ 0 ¦ ₸ ¦ Оплата ¦ Оплатить
+fill("") → amount=2500 value=2500 экран: Кофейня «Зерно» ¦ Заказ № 1001 ¦ Сумма ¦ 2 ¦   ¦ 5 ¦ 0 ¦ 0 ¦ ₸ ¦ Оплата ¦ Оплатить
+   кнопка class: a-text bcc-button__text a-text-no-space < a-button bcc-button bcc-button_fill bcc-button-accent bcc-button-accent_variant_primary bcc-button-accent_size_600 < a-view  < a-view bcc-page-layout_actions g-root_theme_bcc-light  bcc-page-layout_actions--island 
+fill("0") → amount=2500 value=2500 экран: Кофейня «Зерно» ¦ Заказ № 1001 ¦ Сумма ¦ 2 ¦   ¦ 5 ¦ 0 ¦ 0 ¦ ₸ ¦ Оплата ¦ Оплатить
+   кнопка class: a-text bcc-button__text a-text-no-space < a-button bcc-button bcc-button_fill bcc-button-accent bcc-button-accent_variant_primary bcc-button-accent_size_600 < a-view  < a-view bcc-page-layout_actions g-root_theme_bcc-light  bcc-page-layout_actions--island 
+fill("100.5") → amount=2500 value=2500 экран: Кофейня «Зерно» ¦ Заказ № 1001 ¦ Сумма ¦ 2 ¦   ¦ 5 ¦ 0 ¦ 0 ¦ ₸ ¦ Оплата ¦ Оплатить
+fill("99999999999999999999") → amount=2500 value=2500 экран: Кофейня «Зерно» ¦ Заказ № 1001 ¦ Сумма ¦ 2 ¦   ¦ 5 ¦ 0 ¦ 0 ¦ ₸ ¦ Оплата ¦ Оплатить
+type("12abc3") → amount=2500 value=2500
+insertText("1 500,75 тг") → amount=2500 value=2500
+type("1500,75") → amount=2500 value=2500
+type("1500.75") → amount=2500 value=2500 экран: Кофейня «Зерно» ¦ Заказ № 1001 ¦ Сумма ¦ 2 ¦   ¦ 5 ¦ 0 ¦ 0 ¦ ₸ ¦ Оплата ¦ Оплатить
+оплата дробной суммы → экран: Кофейня «Зерно» ¦ Заказ № 1002 ¦ Сумма ¦ 2 ¦   ¦ 5 ¦ 0 ¦ 0 ¦ ₸ ¦ Оплачено ¦ Списано 2 500 ₸ ¦ История оплат ¦ Кофейня «Зерно» ¦ 04.12 23:29 ¦ 2 500 ¦ ₸ ¦ Оплата ¦ Оплатить | запрос: {"type":"MINIAPP_PAYMENT_REQUEST","payload":{"channel":"c2b-eco","serviceId":"demo-service","purchaseSum":2500,"description":"Кофейня «Зерно»","timestamp":1796405396875}}
+
+##### B. двойное нажатие там, где защиты нет (мосты)
+запросов оплаты после dblclick: 2 | журнал:  ¦ 23:29:59 оплата 100 ₸ → {"status":"held","holdId":"PF-1796405399689"} ¦ 23:29:59 оплата 100 ₸ → {"status":"held","holdId":"PF-1796405399688"} ¦ 23:29:59 оплата 100 ₸ … ¦ 23:29:59 оплата 100 ₸ … ¦ Мосты платформы
+
+##### C. AI: ввод и отправка
+inputs: ["a-input-content|type=text|mode=|max=140|ro=false|val=|vis=true"]
+поле по подписи: 1
+draft: "привет"
+кнопки: ["a-button bcc-button bcc-button_icon-only bcc-button-accent bcc-button-accent_variant_primary bcc-button-accent_size_500","a-text icon-up-1 bcc-icon bcc-button__icon a-text-no-space"]
+после отправки: Мок — подключите бэкенд ¦ Здравствуйте! Чем помочь? ¦ привет ¦ Здравствуйте! Я AI-помощник. Чем помочь? ¦ AI-помощник ¦ Сообщение | draft: "" | value: 
+
+##### D. анкета
+inputs: ["a-input-content|type=text|mode=|max=140|ro=false|val=|vis=true","a-input-content|type=number|mode=numeric|max=140|ro=false|val=|vis=true","a-input-content|type=number|mode=numeric|max=140|ro=false|val=|vis=true","a-input-content|type=number|mode=numeric|max=140|ro=false|val=|vis=true"]
+form: {"name":"Иванов Иван","phone":"7011234567","iin":"900101300123","birth":"01011990","job":"hired","city":"","income":0,"consent":false} | errors: {}
+экран: О себе ¦ Работа ¦ Согласие ¦ Фамилия и имя ¦ Телефон ¦ + ¦ 7 ¦   ¦ ( ¦ 7 ¦ 0 ¦ 1 ¦ ) ¦   ¦ 1 ¦ 2 ¦ 3 ¦   ¦ 4 ¦ 5 ¦   ¦ 6 ¦ 7 ¦ ИИН ¦ 9 ¦ 0 ¦ 0 ¦   ¦ 1 ¦ 0 ¦ 1 ¦   ¦ 3 ¦ 0 ¦ 0 ¦   ¦ 1 ¦ 2 ¦ 3 ¦ Есть в удостоверении личности ¦ Дата рождения ¦ 0 ¦ 1 ¦ . ¦ 0 ¦ 1 ¦ . ¦ 1 ¦ 9 ¦ 9 ¦ 0 ¦ Заявка на кредит ¦ 
+step: 1 | inputs: ["a-switch-checkbox|type=checkbox|mode=|max=-1|ro=false|val=on|vis=false","a-switch-checkbox|type=checkbox|mode=|max=-1|ro=false|val=off|vis=false","a-switch-checkbox|type=checkbox|mode=|max=-1|ro=false|val=off|vis=false","a-input-content|type=number|mode=numeric|max=140|ro=false|val=0|vis=true","a-input-content|type=text|mode=|max=140|ro=false|val=|vis=true"]
+ОШИБКА locator.click: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for getByText('Город', { exact: true }).first()[22m
+
+##### E. бронь: календарь
+экран: Дата ¦ Дата ¦ Время ¦ Сначала выберите дату ¦ 12:00 ¦ 13:00 ¦ 14:00 ¦ 18:00 ¦ 19:00 ¦ 20:00 ¦ 21:00 ¦ Гостей ¦ 1 ¦ 2 ¦ 3 ¦ 4 ¦ 5+ ¦ Где сидеть ¦ Зал ¦ Рядом с баром ¦ Терраса ¦ Открыта до 22:00 ¦ У окна ¦ Столики на двоих ¦ Напомнить за час ¦ Пришлём пуш ¦ Пожелания ¦ Бронь столика ¦ Выберите день ¦
+чипы: ["12:00:a-view bcc-chip bcc-chip_size_500 bcc-chip_disabled","12:00:a-text bcc-chip__text a-text-no-space","13:00:a-view bcc-chip bcc-chip_size_500 bcc-chip_disabled","13:00:a-text bcc-chip__text a-text-no-space","14:00:a-view bcc-chip bcc-chip_size_500 bcc-chip_disabled","14:00:a-text bcc-chip__text a-text-no-space","18:00:a-view bcc-chip bcc-chip_size_500 bcc-chip_disabled","18:00:a-text bcc-chip__text a-text-no-space"]
+дни: []
+minDate/maxDate: ["2026-12-04","2027-01-03"]
+ячейка завтра по ISO: 0
+date: "05.12.2026" | slots: ["12:00x","13:00","14:00","18:00","19:00x","20:00","21:00"]
+чипы после даты: ["12:00:a-view bcc-chip bcc-chip_size_500 bcc-chip_disabled","12:00:a-text bcc-chip__text a-text-no-space","13:00:a-view bcc-chip bcc-chip_size_500","13:00:a-text bcc-chip__text a-text-no-space","14:00:a-view bcc-chip bcc-chip_size_500","14:00:a-text bcc-chip__text a-text-no-space","18:00:a-view bcc-chip bcc-chip_size_500","18:00:a-text bcc-chip__text a-text-no-space"]
+экран: Дата ¦ Дата ¦ 05.12.2026 ¦ Время ¦ Занятое время недоступно ¦ 12:00 ¦ 13:00 ¦ 14:00 ¦ 18:00 ¦ 19:00 ¦ 20:00 ¦ 21:00 ¦ Гостей ¦ 1 ¦ 2 ¦ 3 ¦ 4 ¦ 5+ ¦ Где сидеть ¦ Зал ¦ Рядом с баром ¦ Терраса ¦ Открыта до 22:00 ¦ У окна ¦ Столики на двоих ¦ Напомнить за час ¦ Пришлём пуш ¦ Пожелания ¦ Бронь столика ¦ Выберите день ¦ 5 дек. ¦ Пн ¦ Вт ¦ Ср ¦ Чт ¦ Пт ¦ Сб ¦ Вс ¦ Декабрь 2026 ¦ 1 ¦ 2 ¦ 3 ¦ 4 ¦ 5 ¦ 6 ¦ 
+inputs: ["a-switch-checkbox|type=checkbox|mode=|max=-1|ro=false|val=on|vis=false","a-switch-checkbox|type=checkbox|mode=|max=-1|ro=false|val=off|vis=false","a-switch-checkbox|type=checkbox|mode=|max=-1|ro=false|val=off|vis=false","a-switch-checkbox|type=checkbox|mode=|max=-1|ro=false|val=on|vis=false","a-input-content|type=text|mode=|max=120|ro=false|val=|vis=true"]
+
+##### F. меню и корзина
+шторка, экран: Меню ¦ Нажмите на позицию, чтобы выбрать количество ¦ Капучино ¦ 300 мл, двойной эспрессо и молоко ¦ 1 500 ¦ ₸ ¦ Латте ¦ 400 мл, мягкий и молочный ¦ 1 700 ¦ ₸ ¦ Круассан ¦ Сливочное масло, выпекаем утром ¦ 1 200 ¦ ₸ ¦ Сырники ¦ Три штуки со сметаной ¦ 2 400 ¦ ₸ ¦ Лимонад ¦ 500 мл, облепиха и мята ¦ 1 900 ¦ ₸ ¦ Кофейня «Зерно» ¦ Корзина пуста ¦ Капучино ¦ 300 мл, двойной эспрессо и молоко ¦ Количество ¦ 1 ¦ шт ¦ В корзину · 1 500 ₸
+inputs: ["a-input-content|type=number|mode=numeric|max=140|ro=false|val=1|vis=true"] | степперы: 2
+после «плюс»: draftQty 1
+поле «Количество»: 1
+после 999: draftQty 20 | value 20
+кнопка шторки: 1 В корзину · 3 000 ₸
+после добавления: [2,"3 000"] | экран: Меню ¦ Нажмите на позицию, чтобы выбрать количество ¦ Капучино ¦ В корзине: 2 шт ¦ 1 500 ¦ ₸ ¦ Латте ¦ 400 мл, мягкий и молочный ¦ 1 700 ¦ ₸ ¦ Круассан ¦ Сливочное масло, выпекаем утром ¦ 1 200 ¦ ₸ ¦ Сырники ¦ Три штуки со сметаной ¦ 2 400 ¦ ₸ ¦ Лимонад ¦ 500 мл, облепиха и мята ¦ 1 900 ¦ ₸ ¦ Кофейн
+корзина: Капучино ¦ 2 шт × 1 500 ₸ · нажмите, чтобы убрать ¦ 3 000 ¦ ₸ ¦ Как получить ¦ Доставка ¦ Самовывоз ¦ Промокод ¦ Промокод ¦ Товары ¦ 3 000 ¦ ₸ ¦ Доставка ¦ 800 ¦ ₸ ¦ Итого ¦ 3 800 ¦ ₸ ¦ Корзина ¦ Оформить · 3 800 ₸
+inputs: ["a-input-content|type=text|mode=|max=140|ro=false|val=|vis=true"] | «Оплатить» точное до открытия окна: 0 видим: false
+иконки у промокода: ["a-view bcc-cell-action_icon-slot","a-text icon-delete bcc-icon  a-text-no-space","a-view bcc-input-2__icons","a-text icon-right-1 bcc-icon  a-text-no-space","a-text icon-left-1 bcc-icon bcc-top-bar_touch__icon a-text-no-space"]
+
+##### G. калькулятор
+экран: Сумма ¦ 1 ¦   ¦ 0 ¦ 0 ¦ 0 ¦   ¦ 0 ¦ 0 ¦ 0 ¦ ₸ ¦ 100 000 ¦ 1 000 000 ¦ 5 000 000 ¦ Срок ¦ 6 мес ¦ 1 год ¦ 2 года ¦ 3 года ¦ 5 лет ¦ Страхование ¦ Ставка ниже на 2 п. п. ¦ Зарплатный клиент ¦ Ещё −1 п. п. ¦ Ежемесячный платёж ¦ 50 409 ¦ ₸ ¦ Ставка ¦ 19% ¦ Переплата ¦ 209 807 ¦ ₸ ¦ График платежей ¦ Кредитный калькулятор ¦ Оформить
+inputs: ["a-input-content|type=number|mode=numeric|max=140|ro=false|val=1000000|vis=true","a-switch-checkbox|type=checkbox|mode=|max=-1|ro=false|val=on|vis=false","a-switch-checkbox|type=checkbox|mode=|max=-1|ro=false|val=off|vis=false"]
+fill("0") → amount=100000 платёж="5 041" переплата="20 981" value=100000
+fill("999999999") → amount=5000000 платёж="252 043" переплата="1 049 034" value=5000000
+fill("2000000") → amount=2000000 платёж="100 817" переплата="419 614" value=2000000
+строк графика в DOM: 24 | видима первая: true
+
+##### H. каталог
+inputs: ["a-input-content|type=text|mode=|max=140|ro=false|val=|vis=true"]
+поиск «зерно»: "1 партнёр" | экран: Кэшбэк ¦ Все ¦ Еда ¦ Транспорт ¦ Здоровье ¦ Досуг ¦ 1 партнёр ¦ Кофейня «Зерно» ¦ 0,4 км ¦ 10 ¦ % ¦ Партнёры с кэшбэком
+после очистки: "8 партнёров"
+ОШИБКА locator.click: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for getByText('По алфавиту', { exact: true })[22m
+
+##### I. неактивная кнопка и окна
+«Подключить» (неактивна) class: a-text bcc-button__text a-text-no-space < a-button a-button-disabled bcc-button bcc-button_fill bcc-button_disabled bcc-button-accent bcc-button-accent_variant_primary bcc-button-accent_size_600 < a-view  < a-view bcc-page-layout_actions g-root_theme_bcc-light  bcc-page-layout_actions--island 
+чекбоксы: ["a-view bcc-mobile-checkbox__box bcc-mobile-checkbox__box_500","a-switch-checkbox","checkbox","a-view bcc-mobile-checkbox__box bcc-mobile-checkbox__box_500","a-switch-checkbox","checkbox"]
+pay-confirm: «Оплатить» точное до окна: 0 | «Оплачено»: 0 | кнопка страницы: 1
+окно открыто: «Оплатить» точное: 1 | вопрос: 1
+после dblclick в окне: запросов оплаты всего 4 | экран: Капучино 300 мл ¦ Кофейня «Зерно» · заказ № 1002 ¦ Подтверждение оплаты ¦ Оплатить 1 500 ₸ ¦ Оплачено ¦ 1 500 ₸ · Кофейня «Зерно» ¦ Поделиться чеком ¦ Готово
+
+консоль: 1 [
+ "warning: setData(...) can only update a mounted component. This usually means you called setData(...) on a unmounted component. Please check the code"
+]
+exit 0

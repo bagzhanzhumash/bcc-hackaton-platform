@@ -1,0 +1,24 @@
+IDE запущена с проектом ~/Downloads/bcc-hackathon-starter. Жду симулятор до 3 минут…
+
+##### меню, профиль ios
+1-е открытие, .sheet: top=384 bottom=1133 окно=844
+    a-view sheet top=384 h=749 pos=absolute tr=matrix(1, 0, 0, 1, 0, 289)
+    a-view overlay g-root_theme_bcc-light show   top=0 h=844 pos=fixed
+    DIV top=844 h=0 pos=static
+    a-root-portal-content top=844 h=0 pos=static
+    DIV top=0 h=844 pos=static
+    BODY top=0 h=844 pos=static
+    HTML top=0 h=844 pos=static
+ОШИБКА locator.click: Error: strict mode violation: getByText('Капучино', { exact: true }) resolved to 2 elements: |     1) <div role="" aria-level="" aria-label="" class="a-view bcc-typography bcc-typography_type_text bcc-typography_size_16 bcc-typography_weight_medium bcc-typography_style_normal bcc-cell-text-type-title_text ">Капучино</div> aka getByText('Капучино').first() |     2) <div aria-level="" aria-label="" role="heading" class="a-view bcc-typography bcc-typography_type_heading bcc-typography_size_5 bcc-typography_weight_bold bcc-typography_style_normal">Капучино</div> aka getByRole('heading', { name: 'Капучино' })
+
+##### каталог, профиль ios
+1-е открытие сортировки, .sheet: top=544 bottom=1293 окно=844
+    a-view sheet top=544 h=749 pos=absolute tr=matrix(1, 0, 0, 1, 0, 449)
+    a-view overlay g-root_theme_bcc-light show   top=0 h=844 pos=fixed
+    DIV top=844 h=0 pos=static
+    a-root-portal-content top=844 h=0 pos=static
+    DIV top=0 h=844 pos=static
+    BODY top=0 h=844 pos=static
+    HTML top=0 h=844 pos=static
+2-е открытие сортировки, .sheet: top=544 bottom=1293 окно=844
+exit 0

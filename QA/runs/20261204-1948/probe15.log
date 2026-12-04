@@ -1,0 +1,21 @@
+IDE запущена с проектом ~/Downloads/bcc-hackathon-starter. Жду симулятор до 3 минут…
+
+##### A. назад
+стек: demo/home > demo/track > pages/pay | стрелок: 2 | видимых: 2
+контейнеры страниц: [
+  'simulator z=auto disp=block стрелка=true',
+  ' z=auto disp=none стрелка=false',
+  ' z=auto disp=none стрелка=false'
+]
+click .last(): через 300 мс стек: demo/home
+click .last(): через 1200 мс стек: demo/home
+dispatchEvent(click) на последней стрелке → стек: demo/home > demo/track
+мышь: нажать-отпустить с паузой 80 мс → стек: demo/home
+my.navigateBack() → стек: demo/home > demo/track
+
+##### B. вкладка «Еда»
+onCategory получил: [{"type":"object","keys":"text,type","hasCurrentTarget":false,"result":"исключение: Cannot read properties of undefined (reading 'dataset')"}]
+данные страницы: ["all","8 партнёров"]
+
+консоль: []
+exit 0

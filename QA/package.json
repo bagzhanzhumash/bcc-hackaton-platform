@@ -1,0 +1,15 @@
+{
+  "name": "preflight",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "qa": "bash run-qa.sh",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "playwright": "1.55.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.55.1"
+  }
+}

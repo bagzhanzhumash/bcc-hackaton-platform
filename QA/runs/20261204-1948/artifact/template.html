@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preflight QA-отчёт по стартеру BCC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Onest:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Раскладка: слева липкая навигация по багам, справа колонка отчёта.
+     Баг — раздел, а не карточка: слева рассказ (шаги, ожидалось, на деле), справа просмотр улик (кадр и запись рядом). */
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --panel: #ebeff4;
+  --ink: #141d27;
+  --muted: #566575;
+  --line: #d3dae3;
+  --accent: #0b5a86;
+  --on-accent: #ffffff;
+  --high: #b93a0c;
+  --med: #8a5d00;
+  --low: #566575;
+  --ok: #18764a;
+  --font-display: 'Onest', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 80px;
+  --tint-high: color-mix(in srgb, var(--high) 9%, var(--surface));
+  --tint-ok: color-mix(in srgb, var(--ok) 10%, var(--surface));
+  --tint-accent: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f151c; --surface: #18212b; --panel: #111a23; --ink: #e8edf2; --muted: #9babb9; --line: #2c3947;
+    --accent: #74bfe6; --on-accent: #08131b; --high: #f7a070; --med: #e4b84a; --low: #9babb9; --ok: #62cb9b;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f151c; --surface: #18212b; --panel: #111a23; --ink: #e8edf2; --muted: #9babb9; --line: #2c3947;
+  --accent: #74bfe6; --on-accent: #08131b; --high: #f7a070; --med: #e4b84a; --low: #9babb9; --ok: #62cb9b;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--line) transparent; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--font-body); font-variant-numeric: tabular-nums; }
+::selection { background: var(--accent); color: var(--on-accent); }
+h1, h2, h3, h4 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+h1 { font-size: 38px; line-height: 1.12; font-weight: 700; letter-spacing: -0.02em; max-width: 22ch; }
+h2 { font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 22px; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; }
+h4 { font: 600 14px/1.3 var(--font-body); color: var(--muted); }
+p { margin: 0; max-width: 70ch; }
+a { color: var(--accent); text-underline-offset: 3px; }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+code { background: var(--panel); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.muted { color: var(--muted); }
+
+.shell { max-width: 1360px; margin: 0 auto; padding: var(--s6) var(--s5) var(--s8); display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: var(--s7); align-items: start; }
+main { display: flex; flex-direction: column; gap: var(--s8); min-width: 0; }
+
+/* Навигация */
+nav.rail { position: sticky; top: var(--s5); max-height: calc(100vh - 48px); overflow-y: auto; display: flex; flex-direction: column; gap: var(--s5); padding-right: var(--s2); }
+.rail h4 { margin-bottom: var(--s2); }
+.rail ol, .rail ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.rail a { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: var(--s2); align-items: baseline; padding: 6px var(--s2); border-radius: 6px; text-decoration: none; color: var(--ink); font-size: 14.5px; line-height: 1.3; }
+.rail a:hover { background: var(--panel); }
+.rail a .n { font: 500 13px var(--font-mono); color: var(--muted); }
+.rail ul a { grid-template-columns: minmax(0, 1fr); color: var(--muted); }
+.mark { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; align-self: center; }
+.mark.high { background: var(--high); } .mark.medium { background: var(--med); } .mark.low { background: var(--low); }
+.state { font: 500 12px var(--font-body); color: var(--muted); white-space: nowrap; }
+.state.yes { color: var(--ok); } .state.no { color: var(--high); } .state.ask { color: var(--med); }
+.copybox { display: flex; flex-direction: column; gap: var(--s2); padding-top: var(--s4); border-top: 1px solid var(--line); font-size: 14px; }
+.btn { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 500; cursor: pointer; text-align: center; }
+.btn:hover { filter: brightness(1.08); }
+.btn.quiet { background: transparent; color: var(--accent); }
+.btn.quiet:hover { background: var(--tint-accent); filter: none; }
+#copy-out { width: 100%; min-height: 120px; font: 400 12.5px/1.45 var(--font-mono); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: var(--s2); }
+
+/* Шапка и вывод */
+.intro { display: flex; flex-direction: column; gap: var(--s5); }
+.intro .lead { display: flex; flex-direction: column; gap: var(--s3); font-size: 18px; line-height: 1.5; }
+.facts-row { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); font-size: 14.5px; color: var(--muted); margin: 0; }
+.facts-row div { display: flex; gap: var(--s2); }
+.facts-row dt { font-weight: 600; }
+.facts-row dd { margin: 0; color: var(--ink); }
+.blockers { display: flex; flex-direction: column; gap: var(--s2); }
+.blockers ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.blockers li { border-bottom: 1px solid var(--line); }
+.blockers a { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: var(--s3); padding: 10px 0; text-decoration: none; color: var(--ink); align-items: baseline; }
+.blockers a:hover .t { text-decoration: underline; text-underline-offset: 3px; }
+.blockers .n { font: 600 16px var(--font-display); color: var(--high); }
+.blockers .what { color: var(--muted); font-size: 14.5px; }
+
+/* Картина прогона */
+.section { display: flex; flex-direction: column; gap: var(--s4); }
+.section > p { color: var(--ink); }
+.map { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 10px var(--s5); align-items: center; }
+.map .name { font-size: 15px; }
+.map .cells { display: flex; flex-wrap: wrap; gap: 5px; }
+.cell { width: 22px; height: 22px; border-radius: 5px; display: grid; place-items: center; font: 600 11.5px/1 var(--font-body); text-decoration: none; }
+.cell.pass { background: var(--tint-ok); border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--surface)); }
+.cell.fail { background: var(--high); color: var(--surface); }
+.cell.fail:hover { filter: brightness(1.12); }
+.map .count { font-size: 14px; color: var(--muted); text-align: right; white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); font-size: 14px; color: var(--muted); align-items: center; }
+.legend > span { display: inline-flex; gap: var(--s2); align-items: center; }
+
+/* Баг */
+.bugs { display: flex; flex-direction: column; gap: var(--s8); }
+.bug { display: flex; flex-direction: column; gap: var(--s5); padding-top: var(--s6); border-top: 2px solid var(--ink); scroll-margin-top: var(--s4); }
+.bug-head { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--s4); }
+.bug-num { font: 700 38px/1 var(--font-display); color: var(--muted); letter-spacing: -0.02em; }
+.bug-head .titles { display: flex; flex-direction: column; gap: var(--s3); }
+.impact { font-size: 18px; line-height: 1.45; }
+.tags { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); align-items: center; font-size: 14px; color: var(--muted); }
+.sev { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; padding: 3px 9px 3px 7px; border-radius: 999px; border: 1px solid currentColor; }
+.sev.high { color: var(--high); } .sev.medium { color: var(--med); } .sev.low { color: var(--low); }
+.flag { color: var(--ink); background: var(--panel); border-radius: 999px; padding: 3px 10px; }
+.bug-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s7); align-items: start; }
+.story { display: flex; flex-direction: column; gap: var(--s5); min-width: 0; }
+.story > div { display: flex; flex-direction: column; gap: var(--s2); }
+.story ol, .story ul { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; max-width: 64ch; }
+.pair { display: grid; gap: var(--s3); }
+.claim { border: 1px solid var(--line); border-radius: 10px; padding: var(--s3) var(--s4); display: flex; flex-direction: column; gap: 4px; }
+.claim h4 { display: flex; gap: 6px; align-items: center; }
+.claim.want { background: var(--tint-ok); border-color: color-mix(in srgb, var(--ok) 35%, var(--surface)); }
+.claim.want h4 { color: var(--ok); }
+.claim.got { background: var(--tint-high); border-color: color-mix(in srgb, var(--high) 35%, var(--surface)); }
+.claim.got h4 { color: var(--high); }
+.small { font-size: 14.5px; line-height: 1.5; }
+
+/* Просмотр улик */
+.viewer { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: var(--s4); display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+.viewer-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s2) var(--s4); }
+.viewer-top [data-runs] { font-size: 13.5px; color: var(--muted); }
+.tabs { display: flex; flex-wrap: wrap; gap: var(--s1); background: var(--panel); border-radius: 10px; padding: var(--s1); }
+.tabs button { border: none; background: transparent; padding: 7px 12px; border-radius: 7px; cursor: pointer; font-size: 14px; color: var(--muted); }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(15, 25, 35, 0.14); }
+.stage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+.pane { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+/* Запись — кадр 800×600, окно симулятора 340 px занимает его левую часть. Обе рамки показывают одну и ту же область. */
+.pane .frame { aspect-ratio: 340 / 600; background: #0c1116; border-radius: 10px; overflow: hidden; display: block; width: 100%; border: none; padding: 0; }
+.pane button.frame { cursor: zoom-in; }
+.pane img, .pane video { width: 100%; height: 100%; object-fit: cover; object-position: left top; display: block; }
+.pane .cap { font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: var(--s2); }
+.steps { display: flex; flex-direction: column; gap: var(--s1); margin: 0; padding: 0; list-style: none; }
+.steps button { width: 100%; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: var(--s2); align-items: baseline; text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid transparent; background: transparent; cursor: pointer; font-size: 14.5px; line-height: 1.3; }
+.steps button:hover { background: var(--panel); }
+.steps button[aria-pressed="true"] { background: var(--tint-accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--surface)); }
+.steps .i { font: 500 13px var(--font-mono); color: var(--muted); }
+.steps .time { font: 500 13px var(--font-mono); color: var(--accent); }
+.steps .fail-tag { display: block; color: var(--high); font-weight: 600; font-size: 12.5px; margin-top: 2px; }
+.logs { display: grid; gap: var(--s3); margin: 0; }
+.logs div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.logs dt { font: 600 13px var(--font-body); color: var(--muted); }
+.logs dd { margin: 0; }
+pre.log { font: 400 12.5px/1.5 var(--font-mono); background: var(--panel); border-radius: 8px; padding: 8px 10px; overflow-x: auto; white-space: pre; margin: 0; }
+
+/* Вывод аналитика */
+.review { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s3) var(--s5); align-items: center; padding: var(--s4); background: var(--panel); border-radius: 12px; }
+.review h4 { color: var(--ink); }
+.choice { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.choice button { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 14.5px; }
+.choice button:hover { border-color: var(--muted); }
+.choice button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 500; }
+.review input[type="text"] { grid-column: 1 / -1; width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; }
+.review input::placeholder { color: var(--muted); }
+
+/* Списки и таблицы */
+ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: var(--s2); max-width: 82ch; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 8px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { font: 600 13px/1.3 var(--font-body); color: var(--muted); background: var(--panel); }
+tbody th { font: 600 14px var(--font-display); background: var(--bg); padding-top: 14px; }
+tr:last-child td { border-bottom: none; }
+td.id { font-family: var(--font-mono); font-size: 13px; white-space: nowrap; color: var(--muted); }
+.verd { font-weight: 600; } .verd.pass { color: var(--ok); } .verd.fail { color: var(--high); }
+.diff { color: var(--high); font-weight: 600; }
+
+dialog.zoom { border: none; border-radius: 12px; padding: var(--s4); background: var(--surface); color: var(--ink); max-width: min(96vw, 760px); }
+dialog.zoom::backdrop { background: rgba(8, 12, 16, 0.82); }
+dialog.zoom img { max-width: 100%; max-height: calc(100vh - 170px); display: block; margin: 0 auto; border-radius: 8px; }
+dialog.zoom .bar { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding-top: var(--s3); font-size: 14.5px; }
+
+@media (max-width: 1080px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: var(--s6); }
+  nav.rail { position: static; max-height: none; overflow: visible; padding: 0; }
+  .rail ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .rail ul { flex-direction: row; flex-wrap: wrap; }
+  .bug-body { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+  main { gap: var(--s7); }
+}
+@media (max-width: 560px) {
+  h1 { font-size: 29px; }
+  h2 { font-size: 22px; }
+  .shell { padding: var(--s5) var(--s4) var(--s7); }
+  .bug-head { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+  .map { grid-template-columns: minmax(0, 1fr) max-content; }
+  .map .cells { grid-column: 1 / -1; grid-row: auto; }
+  .review { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .pane img { transition: opacity 160ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .pane img.swap { opacity: 0.25; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" id="rail" aria-label="Содержание отчёта"></nav>
+  <main id="app"></main>
+</div>
+<dialog class="zoom" id="zoom" aria-label="Скриншот крупно">
+  <div id="zoom-pic"></div>
+  <div class="bar"><span id="zoom-cap"></span><button type="button" class="btn quiet" id="zoom-close">Закрыть</button></div>
+</dialog>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var SEV = { critical: 'критический', high: 'высокий', medium: 'средний', low: 'низкий' };
+  var PROF = { ios: 'iOS · 390×844', android: 'Android · 360×800' };
+  var ICON_OK = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICON_NO = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmt(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>'); }
+  function paras(s) { return String(s).split(/\n\n+/).map(function (p) { return /^- /.test(p) ? '<ul class="plain">' + p.split(/\n/).map(function (l) { return '<li>' + fmt(l.replace(/^- /, '')) + '</li>'; }).join('') + '</ul>' : '<p>' + fmt(p) + '</p>'; }).join(''); }
+  function mmss(sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+  function list(items) { return '<ul class="plain">' + items.map(function (o) { return '<li>' + fmt(o) + '</li>'; }).join('') + '</ul>'; }
+  function plural(n, one, few, many) { var d = n % 10, h = n % 100; return d === 1 && h !== 11 ? one : d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many; }
+
+  var c = D.counts;
+  var high = D.bugs.map(function (b, i) { return { b: b, n: i + 1 }; }).filter(function (x) { return x.b.severity === 'high' || x.b.severity === 'critical'; });
+
+  // ---------- Навигация ----------
+  var rail = [];
+  rail.push('<div><h4>Баги</h4><ol>' + D.bugs.map(function (b, i) {
+    return '<li><a href="#bug-' + (i + 1) + '"><span class="n">' + (i + 1) + '</span><span>' + esc(b.short || b.title) + '</span><span class="state" data-state="' + b.id + '"><span class="mark ' + b.severity + '" title="Серьёзность: ' + SEV[b.severity] + '"></span></span></a></li>';
+  }).join('') + '</ol></div>');
+  rail.push('<div><h4>Разделы</h4><ul><li><a href="#picture">Картина прогона</a></li><li><a href="#notes">Замечания вне сценариев</a></li><li><a href="#works">Что работает</a></li>' + (D.gemma ? '<li><a href="#gemma">Прогон моделью gemma</a></li>' : '') + '<li><a href="#gaps">Что не покрыто</a></li><li><a href="#stand">Стенд</a></li></ul></div>');
+  rail.push('<div class="copybox"><span id="progress"></span><button type="button" class="btn" id="copy">Скопировать итог сверки</button><span class="muted" id="copy-note">Ваши выводы хранятся только в этом браузере. Чтобы передать их автору отчёта, скопируйте итог.</span><textarea id="copy-out" class="hidden" hidden readonly aria-label="Итог сверки"></textarea></div>');
+  document.getElementById('rail').innerHTML = rail.join('');
+
+  // ---------- Шапка ----------
+  var h = [];
+  h.push('<header class="intro"><h1>Стартер BCC публиковать нельзя: ' + high.length + ' ' + plural(high.length, 'баг', 'бага', 'багов') + ' высокой серьёзности</h1>');
+  h.push('<div class="lead">' + paras(D.verdictRest) + '</div>');
+  h.push('<dl class="facts-row"><div><dt>Прогон</dt><dd class="mono">' + esc(D.runId) + '</dd></div><div><dt>Цель</dt><dd>' + esc(D.target) + '</dd></div><div><dt>Профили</dt><dd>' + esc(D.profiles.ios) + ' и ' + esc(D.profiles.android) + '</dd></div><div><dt>Стенд</dt><dd>симулятор BCCGalaxy, фальшивый хост супераппа</dd></div></dl>');
+  h.push('<div class="blockers"><h4>Что блокирует публикацию</h4><ol>' + high.map(function (x) {
+    return '<li><a href="#bug-' + x.n + '"><span class="n">' + x.n + '</span><span><span class="t">' + esc(x.b.title) + '</span><br><span class="what">' + esc(x.b.impact || '') + '</span></span><span class="what">' + esc(x.b.theme || '') + '</span></a></li>';
+  }).join('') + '</ol></div></header>');
+
+  // ---------- Картина прогона ----------
+  h.push('<section class="section" id="picture"><h2>Картина прогона</h2><p>' + c.scenarios + ' ' + plural(c.scenarios, 'сценарий', 'сценария', 'сценариев') + ' на двух профилях, ' + c.scenarioRuns + ' запусков. Прошли ' + c.passed + ', упали ' + c.failed + '. Нестабильных и заблокированных нет. Каждое падение повторено минимум дважды на каждом профиле. Квадрат — один сценарий; номер в красном квадрате — номер бага.</p><div class="map">');
+  D.areas.forEach(function (a) {
+    var failed = a.cells.filter(function (x) { return x.bug; }).length;
+    h.push('<span class="name">' + esc(a.name) + '</span><span class="cells">' + a.cells.map(function (x) {
+      return x.bug ? '<a class="cell fail" href="#bug-' + x.bug + '" title="' + esc(x.id + ': ' + x.title + ' — баг ' + x.bug) + '" aria-label="' + esc(x.id + ', упал, баг ' + x.bug) + '">' + x.bug + '</a>' : '<span class="cell pass" title="' + esc(x.id + ': ' + x.title) + '" role="img" aria-label="' + esc(x.id + ', прошёл') + '"></span>';
+    }).join('') + '</span><span class="count">' + (failed ? failed + ' из ' + a.cells.length + (failed === 1 ? ' упал' : ' упали') : a.cells.length === 1 ? 'прошёл' : 'прошли все ' + a.cells.length) + '</span>');
+  });
+  h.push('</div><div class="legend"><span><span class="cell pass"></span> сценарий прошёл на всех своих профилях</span><span><span class="cell fail">n</span> упал, номер бага</span></div></section>');
+
+  // ---------- Баги ----------
+  h.push('<div class="bugs">');
+  D.bugs.forEach(function (b, i) {
+    var n = i + 1;
+    var multi = b.scenarios.length > 1;
+    h.push('<section class="bug" id="bug-' + n + '" data-bug="' + b.id + '"><div class="bug-head"><div class="bug-num" aria-hidden="true">' + n + '</div><div class="titles"><h2>' + esc(b.title) + '</h2>' + (b.impact ? '<p class="impact">' + fmt(b.impact) + '</p>' : '') +
+      '<div class="tags"><span class="sev ' + b.severity + '"><span class="mark ' + b.severity + '"></span>' + SEV[b.severity] + '</span>' + (b.theme ? '<span>' + esc(b.theme) + '</span>' : '') + '<span>' + b.profiles.map(function (p) { return p === 'ios' ? 'iOS' : 'Android'; }).join(' и ') + '</span><span class="mono">' + esc(b.scenarios.join(', ')) + '</span>' + (b.device ? '<span class="flag">перепроверить на телефоне</span>' : '') + '</div></div></div>');
+    h.push('<div class="bug-body"><div class="story">');
+    h.push('<div><h4>Шаги</h4><ol>' + b.steps.map(function (s) { return '<li>' + fmt(s) + '</li>'; }).join('') + '</ol><p class="small muted">Ответы фальшивого хоста: ' + fmt(b.host) + '</p></div>');
+    h.push('<div class="pair"><div class="claim want"><h4>' + ICON_OK + 'Ожидалось</h4><p>' + fmt(b.expected) + '</p></div><div class="claim got"><h4>' + ICON_NO + 'На деле</h4><p>' + fmt(b.actual) + '</p></div></div>');
+    if (b.look) h.push('<div><h4>На что смотреть в уликах</h4><ul>' + b.look.map(function (s) { return '<li>' + fmt(s) + '</li>'; }).join('') + '</ul></div>');
+    h.push('<div><h4>Вероятная причина — предположение</h4><p class="small">' + fmt(b.cause) + '</p>' + (b.note ? '<p class="small muted">' + fmt(b.note) + '</p>' : '') + '</div>');
+    h.push('<div><h4>Тест-воспроизведение</h4><p class="small">' + b.scenarios.map(function (s) { return '<code>tests/known-bugs/' + esc(s) + '.spec.mjs</code>'; }).join(' ') + '</p></div>');
+    h.push('</div>');
+    // просмотр улик
+    h.push('<div class="viewer" data-viewer="' + i + '"><div class="viewer-top"><div class="tabs" role="tablist" aria-label="Набор улик">' + b.evidence.map(function (e, k) {
+      return '<button type="button" role="tab" aria-selected="' + (k === 0) + '" data-set="' + k + '">' + (e.profile === 'ios' ? 'iOS' : 'Android') + (multi ? ' · ' + esc(e.scenario) : '') + '</button>';
+    }).join('') + '</div><span data-runs></span></div>' +
+      '<div class="stage"><div class="pane"><button type="button" class="frame" data-zoom aria-label="Открыть скриншот крупно"><img alt=""></button><div class="cap"><span data-shotcap></span></div></div>' +
+      '<div class="pane"><div class="frame"><video controls preload="metadata" playsinline></video></div><div class="cap"><span>Запись симулятора, остановлена на этом шаге</span></div></div></div>' +
+      '<ol class="steps" aria-label="Шаги сценария"></ol>' +
+      '<dl class="logs"><div><dt>Вызовы хоста</dt><dd><pre class="log" data-host></pre></dd></div><div><dt>Ошибки в консоли</dt><dd><pre class="log" data-console></pre></dd></div></dl></div>');
+    h.push('</div>');
+    h.push('<div class="review"><h4>Ваш вывод по багу ' + n + '</h4><div class="choice" role="group" aria-label="Вывод по багу ' + n + '">' +
+      [['yes', 'Подтверждаю'], ['no', 'Не вижу бага в уликах'], ['ask', 'Есть вопрос']].map(function (o) { return '<button type="button" aria-pressed="false" data-verdict="' + o[0] + '">' + o[1] + '</button>'; }).join('') +
+      '</div><input type="text" id="note-' + b.id + '" data-note placeholder="Заметка для автора отчёта: что не сходится, что уточнить" aria-label="Заметка по багу ' + n + '"></div>');
+    h.push('</section>');
+  });
+  h.push('</div>');
+
+  // ---------- Остальные разделы ----------
+  h.push('<section class="section" id="notes"><h2>Замечания вне сценариев</h2>' + list(D.observations) + '</section>');
+  var unstable = D.passed.filter(function (p) { return !p.stable; });
+  var rows = [];
+  D.areas.forEach(function (a) {
+    var ok = a.cells.filter(function (x) { return !x.bug; });
+    if (!ok.length) return;
+    rows.push('<tr><th colspan="4" scope="colgroup">' + esc(a.name) + '</th></tr>');
+    ok.forEach(function (x) { rows.push('<tr><td class="id">' + esc(x.id) + '</td><td>' + esc(x.title) + '</td><td>' + SEV[x.priority] + '</td><td>' + (x.profile === 'both' ? 'iOS и Android' : x.profile === 'ios' ? 'iOS' : 'Android') + '</td></tr>'); });
+  });
+  h.push('<section class="section" id="works"><h2>Что работает</h2>' + paras(D.testsIntro) + '<p>' + (unstable.length ? 'Контрольный запуск не прошли: <span class="mono">' + esc(unstable.map(function (p) { return p.id; }).join(', ')) + '</span>.' : 'Все ' + D.passed.length + ' тестов прошли контрольный запуск. Файл теста — <code>tests/e2e/&lt;сценарий&gt;.spec.mjs</code>.') + '</p><div class="tablewrap"><table><thead><tr><th scope="col">Сценарий</th><th scope="col">Что проверяет</th><th scope="col">Приоритет</th><th scope="col">Профили</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div></section>');
+  if (D.gemma) {
+    h.push('<section class="section" id="gemma"><h2>Прогон агентом pi с моделью ' + esc(D.gemma.model) + '</h2>' + paras(D.gemma.intro) + '<div class="tablewrap"><table><thead><tr><th scope="col">Сценарий</th><th scope="col">Модель</th><th scope="col">Playwright</th><th scope="col">Что написала модель</th><th scope="col">Действий</th><th scope="col">Секунд</th></tr></thead><tbody>' +
+      D.gemma.rows.map(function (g) { var same = g.verdict === g.playwright; return '<tr><td class="id">' + esc(g.id) + '</td><td><span class="verd ' + g.verdict + '">' + esc(g.verdict) + '</span></td><td><span class="verd ' + g.playwright + '">' + esc(g.playwright) + '</span>' + (same ? '' : '<br><span class="diff">расхождение</span>') + '</td><td>' + esc(g.reason) + '</td><td>' + g.toolCalls + '</td><td>' + g.seconds + '</td></tr>'; }).join('') + '</tbody></table></div></section>');
+  }
+  h.push('<section class="section" id="gaps"><h2>Что не покрыто</h2>' + list(D.notCovered) + '</section>');
+  h.push('<section class="section" id="stand"><h2>Стенд</h2>' + list(D.environment) + '</section>');
+  document.getElementById('app').innerHTML = h.join('');
+
+  // ---------- Просмотр улик: набор (профиль) и шаг ----------
+  function show(viewer, setIndex, stepIndex, seek) {
+    var bug = D.bugs[Number(viewer.getAttribute('data-viewer'))];
+    var e = bug.evidence[setIndex];
+    if (stepIndex == null) stepIndex = Math.max(0, e.shots.length - 1);
+    var shot = e.shots[stepIndex];
+    var setChanged = viewer.getAttribute('data-set') !== String(setIndex);
+    viewer.setAttribute('data-set', setIndex);
+    viewer.setAttribute('data-step', stepIndex);
+    viewer.querySelectorAll('[role="tab"]').forEach(function (t, k) { t.setAttribute('aria-selected', String(k === setIndex)); });
+    var img = viewer.querySelector('.pane img');
+    img.classList.add('swap');
+    img.onload = function () { img.classList.remove('swap'); };
+    img.src = shot.src;
+    img.alt = PROF[e.profile] + ': ' + shot.label;
+    viewer.querySelector('[data-shotcap]').textContent = 'Скриншот, шаг ' + (stepIndex + 1) + ' из ' + e.shots.length;
+    viewer.querySelector('[data-runs]').textContent = 'упал в ' + e.failed + ' из ' + e.runs + ' запусков';
+    var video = viewer.querySelector('video');
+    if (setChanged) { video.src = e.video; video.setAttribute('aria-label', 'Запись симулятора: ' + e.scenario + ', ' + PROF[e.profile]); }
+    var go = function () {
+      try { video.currentTime = shot.sec; } catch (err) {}
+      if (seek) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+    };
+    if (video.readyState >= 1 && !setChanged) go(); else video.addEventListener('loadedmetadata', go, { once: true });
+    if (setChanged) {
+      viewer.querySelector('.steps').innerHTML = e.shots.map(function (s, k) {
+        return '<li><button type="button" data-step="' + k + '" aria-pressed="false"><span class="i">' + (k + 1) + '</span><span>' + esc(s.label) + (k === e.shots.length - 1 ? '<span class="fail-tag">сбой виден здесь</span>' : '') + '</span><span class="time" title="Момент на записи">' + mmss(s.sec) + '</span></button></li>';
+      }).join('');
+      viewer.querySelector('[data-host]').textContent = e.host.length ? e.host.join('\n') : 'вызовов оплаты, входа, «Поделиться» и геопозиции не было';
+      viewer.querySelector('[data-console]').textContent = e.console.length ? e.console.join('\n') : 'нет';
+    }
+    viewer.querySelectorAll('.steps button').forEach(function (b2, k) { b2.setAttribute('aria-pressed', String(k === stepIndex)); });
+  }
+  document.querySelectorAll('.viewer').forEach(function (v) { show(v, 0, null, false); });
+
+  var zoom = document.getElementById('zoom');
+  document.addEventListener('click', function (ev) {
+    var tab = ev.target.closest('[role="tab"]');
+    if (tab) { show(tab.closest('.viewer'), Number(tab.getAttribute('data-set')), null, false); return; }
+    var step = ev.target.closest('.steps button');
+    if (step) { var v = step.closest('.viewer'); show(v, Number(v.getAttribute('data-set')), Number(step.getAttribute('data-step')), true); return; }
+    var z = ev.target.closest('[data-zoom]');
+    if (z) {
+      var im = z.querySelector('img');
+      var pic = document.getElementById('zoom-pic');
+      pic.textContent = '';
+      var big = document.createElement('img');
+      big.src = im.src; big.alt = im.alt;
+      pic.appendChild(big);
+      document.getElementById('zoom-cap').textContent = im.alt;
+      if (zoom.showModal) zoom.showModal(); else zoom.setAttribute('open', '');
+      return;
+    }
+    var choice = ev.target.closest('[data-verdict]');
+    if (choice) {
+      var id = choice.closest('.bug').getAttribute('data-bug');
+      var val = choice.getAttribute('data-verdict');
+      state[id] = state[id] || {};
+      state[id].verdict = state[id].verdict === val ? '' : val;
+      save(); paint();
+    }
+  });
+  document.getElementById('zoom-close').addEventListener('click', function () { zoom.close(); });
+  zoom.addEventListener('click', function (ev) { if (ev.target === zoom) zoom.close(); });
+
+  // ---------- Выводы аналитика: только в этом браузере ----------
+  var KEY = 'preflight-' + D.runId + '-review';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  var WORD = { yes: 'подтверждён', no: 'не виден', ask: 'вопрос' };
+  function paint() {
+    var done = 0;
+    D.bugs.forEach(function (b) {
+      var s = state[b.id] || {};
+      var sec = document.querySelector('.bug[data-bug="' + b.id + '"]');
+      sec.querySelectorAll('[data-verdict]').forEach(function (btn) { btn.setAttribute('aria-pressed', String(btn.getAttribute('data-verdict') === s.verdict)); });
+      var slot = document.querySelector('[data-state="' + b.id + '"]');
+      if (s.verdict) { done++; slot.className = 'state ' + s.verdict; slot.textContent = WORD[s.verdict]; }
+      else { slot.className = 'state'; slot.innerHTML = '<span class="mark ' + b.severity + '" title="Серьёзность: ' + SEV[b.severity] + '"></span>'; }
+    });
+    document.getElementById('progress').textContent = 'Просмотрено ' + done + ' из ' + D.bugs.length + ' багов';
+  }
+  document.querySelectorAll('[data-note]').forEach(function (inp) {
+    var id = inp.closest('.bug').getAttribute('data-bug');
+    inp.value = (state[id] || {}).note || '';
+    inp.addEventListener('input', function () { state[id] = state[id] || {}; state[id].note = inp.value; save(); });
+  });
+  paint();
+
+  document.getElementById('copy').addEventListener('click', function () {
+    var lines = ['Preflight, прогон ' + D.runId + ' — итог сверки улик'];
+    D.bugs.forEach(function (b, i) {
+      var s = state[b.id] || {};
+      lines.push((i + 1) + '. ' + b.title + ' — ' + (s.verdict ? { yes: 'подтверждаю', no: 'не вижу бага в уликах', ask: 'есть вопрос' }[s.verdict] : 'не просмотрен') + (s.note ? '. Заметка: ' + s.note : ''));
+    });
+    var text = lines.join('\n');
+    var note = document.getElementById('copy-note');
+    var out = document.getElementById('copy-out');
+    var fallback = function () { out.hidden = false; out.value = text; out.focus(); out.select(); note.textContent = 'Браузер не дал скопировать сам. Текст ниже выделен — скопируйте его вручную.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { note.textContent = 'Скопировано. Вставьте текст в сообщение автору отчёта.'; }, fallback); else fallback();
+  });
+})();
+</script>
+</body>
+</html>
