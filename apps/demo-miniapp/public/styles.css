@@ -1,0 +1,284 @@
+/* Coffee Go 1.0.3 — стили H5 мини-приложения (демо партнёра). */
+
+:root {
+  --bg: #fbf6f0;
+  --surface: #ffffff;
+  --surface-2: #f4ece3;
+  --text: #2b1d14;
+  --text-muted: #8a7566;
+  --line: #eadfd3;
+  --accent: #e8772e;
+  --accent-ink: #ffffff;
+  --accent-soft: #fde7d6;
+  --ok: #2f9e5b;
+  --ok-soft: #ddf3e5;
+  --brand-ink: #2b1d14;
+  --shadow: 0 6px 20px rgba(60, 35, 15, 0.08);
+  --radius: 18px;
+  --tabs-h: 64px;
+  color-scheme: light dark;
+}
+
+/* Тёмная тема. БАГ (подложен): часть текста карточек меню осталась с «зашитыми»
+   тёмными цветами — названия, описания и цены почти не видны на тёмном фоне. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15100c;
+    --surface: #211913;
+    --surface-2: #2b211a;
+    --text: #f4ebe2;
+    --text-muted: #b6a291;
+    --line: #3a2d24;
+    --accent-soft: #4a2a14;
+    --ok-soft: #173826;
+    --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  }
+}
+
+* { box-sizing: border-box; }
+html { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+input, textarea { font: inherit; color: var(--text); }
+
+#app { padding-bottom: calc(var(--tabs-h) + 88px); min-height: 100vh; }
+body.no-tabs #app { padding-bottom: 120px; }
+
+/* ───── Шапка ───── */
+.top {
+  padding: 18px 16px 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.logo {
+  width: 44px; height: 44px; border-radius: 14px;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #3b2416, #7a4a2a);
+  color: #fff; font-size: 24px;
+  box-shadow: var(--shadow);
+  flex: 0 0 auto;
+}
+.top__text { min-width: 0; flex: 1; }
+.top__brand { font-weight: 800; font-size: 19px; letter-spacing: -0.2px; }
+.top__hello { color: var(--text-muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.place {
+  margin-left: auto; flex: 0 0 auto;
+  font-size: 12px; padding: 6px 10px; border-radius: 999px;
+  background: var(--surface); box-shadow: var(--shadow); white-space: nowrap;
+}
+
+.screen-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 16px 16px 8px;
+}
+.screen-head h1 { font-size: 22px; margin: 0; letter-spacing: -0.3px; }
+.back {
+  width: 38px; height: 38px; border-radius: 12px; border: 0;
+  background: var(--surface); box-shadow: var(--shadow); font-size: 18px;
+}
+
+/* ───── Промо ───── */
+.promo {
+  margin: 6px 16px 14px;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, #e8772e 0%, #f2a65a 60%, #f7c98b 100%);
+  color: #fff;
+  position: relative; overflow: hidden;
+  box-shadow: 0 10px 24px rgba(232, 119, 46, 0.28);
+}
+.promo b { display: block; font-size: 18px; line-height: 1.2; margin-bottom: 4px; }
+.promo span { font-size: 13px; opacity: 0.95; }
+.promo__cup { position: absolute; right: 10px; bottom: -8px; font-size: 64px; transform: rotate(-12deg); opacity: 0.9; }
+
+/* ───── Категории ───── */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 16px 12px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  border: 0; border-radius: 999px; padding: 8px 14px;
+  background: var(--surface); color: #5a4334; /* БАГ: цвет не меняется в тёмной теме */
+  box-shadow: var(--shadow); white-space: nowrap; font-size: 14px;
+}
+.chip.is-active { background: var(--brand-ink); color: #fff; }
+
+/* ───── Меню ───── */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px; }
+.card {
+  background: var(--surface); border-radius: var(--radius);
+  padding: 10px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+}
+.card__art {
+  height: 92px; border-radius: 14px; display: grid; place-items: center;
+  font-size: 46px;
+}
+.art-coffee { background: linear-gradient(135deg, #f6e3cf, #e9c7a3); }
+.art-milk { background: linear-gradient(135deg, #fbefe2, #f0d6bb); }
+.art-tea { background: linear-gradient(135deg, #e6f2d9, #c9e2ad); }
+.art-cocoa { background: linear-gradient(135deg, #efdccd, #d8b597); }
+.art-bakery { background: linear-gradient(135deg, #fdecc8, #f5d08a); }
+.art-dessert { background: linear-gradient(135deg, #fde2e4, #f6c1c7); }
+.card__name { font-weight: 700; font-size: 15px; color: var(--brand-ink); /* БАГ: не переопределён в тёмной теме */ }
+.card__desc { font-size: 12px; color: #4a3b31; /* БАГ: «зашитый» цвет */ min-height: 32px; line-height: 1.35; }
+.card__row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; }
+.card__price { font-weight: 800; color: #5a4334; /* БАГ */ }
+.add {
+  width: 34px; height: 34px; border-radius: 12px; border: 0;
+  background: var(--accent); color: var(--accent-ink); font-size: 20px; line-height: 1;
+}
+.stepper { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-soft); border-radius: 12px; padding: 3px; }
+.stepper button { width: 28px; height: 28px; border: 0; border-radius: 9px; background: var(--surface); font-size: 16px; line-height: 1; }
+.stepper span { min-width: 16px; text-align: center; font-weight: 700; }
+
+.cartbar {
+  position: fixed; left: 12px; right: 12px; bottom: calc(var(--tabs-h) + 10px);
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; border-radius: 16px; border: 0;
+  background: var(--brand-ink); color: #fff; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  font-weight: 600; text-align: left;
+}
+.cartbar__count { background: var(--accent); border-radius: 10px; padding: 2px 8px; font-size: 13px; }
+.cartbar__go { margin-left: auto; }
+
+/* ───── Блоки ───── */
+.section { margin: 0 16px 12px; background: var(--surface); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+.section h2 { margin: 0 0 10px; font-size: 15px; }
+.line { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.line:last-child { border-bottom: 0; }
+.line__emoji { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; flex: 0 0 auto; }
+.line__main { flex: 1; min-width: 0; }
+.line__title { font-weight: 600; }
+.line__sub { color: var(--text-muted); font-size: 13px; }
+.line__sum { font-weight: 700; white-space: nowrap; }
+.total { display: flex; justify-content: space-between; font-size: 17px; font-weight: 800; padding-top: 10px; }
+.muted { color: var(--text-muted); font-size: 13px; }
+
+.empty { text-align: center; padding: 48px 24px; }
+.empty__art { font-size: 64px; }
+.empty h2 { margin: 8px 0 4px; }
+
+.btn {
+  display: block; width: 100%; border: 0; border-radius: 14px;
+  padding: 14px 16px; font-weight: 700; font-size: 16px;
+  background: var(--accent); color: var(--accent-ink);
+}
+.btn--ghost { background: var(--surface-2); color: var(--text); }
+.btn-wrap { padding: 4px 16px 12px; }
+
+.options { display: grid; gap: 8px; }
+.option {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border: 1.5px solid var(--line); border-radius: 14px; background: transparent; text-align: left; width: 100%;
+}
+.option.is-active { border-color: var(--accent); background: var(--accent-soft); }
+.option__dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); flex: 0 0 auto; }
+.option.is-active .option__dot { border: 5px solid var(--accent); }
+.times { display: flex; gap: 8px; flex-wrap: wrap; }
+.times .chip { box-shadow: none; border: 1.5px solid var(--line); color: var(--text); background: transparent; }
+.times .chip.is-active { border-color: var(--accent); background: var(--accent-soft); }
+textarea.field {
+  width: 100%; min-height: 64px; resize: none; border-radius: 12px; padding: 10px 12px;
+  border: 1.5px solid var(--line); background: var(--surface-2);
+}
+.search { display: flex; gap: 8px; }
+.search input {
+  flex: 1; min-width: 0; border-radius: 12px; padding: 12px; border: 1.5px solid var(--line); background: var(--surface-2);
+}
+.search .btn { width: auto; padding: 12px 16px; }
+
+/* Панель оплаты.
+   БАГ (подложен): ширины блоков заданы в px «под макет 390», поэтому на экранах 360 px
+   кнопка «Оплатить» выезжает за правый край. */
+.paybar {
+  position: fixed; left: 0; bottom: 0;
+  display: flex; align-items: center; gap: 10px;
+  min-width: 100%;
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  box-shadow: 0 -8px 24px rgba(60, 35, 15, 0.1);
+  z-index: 5;
+}
+.paybar__total { flex: 0 0 126px; }
+.paybar__total span { display: block; color: var(--text-muted); font-size: 12px; }
+.paybar__total b { font-size: 19px; white-space: nowrap; }
+.paybar__btn {
+  flex: 0 0 232px;
+  border: 0; border-radius: 14px; padding: 15px 18px;
+  background: var(--accent); color: var(--accent-ink);
+  font-weight: 800; font-size: 16px; white-space: nowrap;
+  display: flex; justify-content: space-between; align-items: center;
+}
+
+/* ───── Результат оплаты ───── */
+.result { padding: 40px 24px; }
+.result h1 { font-size: 26px; margin: 0 0 12px; }
+
+/* ───── Заказ ───── */
+.success { text-align: center; padding: 26px 16px 10px; }
+.success__icon {
+  width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 10px;
+  background: var(--ok-soft); color: var(--ok); display: grid; place-items: center; font-size: 40px; font-weight: 800;
+}
+.success h1 { margin: 0 0 4px; font-size: 22px; }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.pill--ok { background: var(--ok-soft); color: var(--ok); }
+.pill--wait { background: var(--accent-soft); color: var(--accent); }
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.kv span:first-child { color: var(--text-muted); }
+.kv span:last-child { text-align: right; font-weight: 600; }
+
+/* ───── Оверлей ожидания оплаты ───── */
+.overlay {
+  position: fixed; inset: 0; z-index: 20;
+  background: rgba(20, 12, 6, 0.45);
+  display: grid; place-items: center; padding: 24px;
+  backdrop-filter: blur(2px);
+}
+.overlay[hidden] { display: none; }
+.wait {
+  background: var(--surface); border-radius: 22px; padding: 26px 22px; text-align: center;
+  width: min(300px, 100%); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+.spinner {
+  width: 46px; height: 46px; margin: 0 auto 14px; border-radius: 50%;
+  border: 4px solid var(--accent-soft); border-top-color: var(--accent);
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.wait b { display: block; font-size: 16px; margin-bottom: 4px; }
+
+/* ───── Нижние вкладки ───── */
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; height: var(--tabs-h);
+  display: flex; background: var(--surface); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom); z-index: 4;
+}
+body.no-tabs .tabs { display: none; }
+.tabs__item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: var(--text-muted); text-decoration: none; font-size: 11px; position: relative;
+}
+.tabs__item.is-active { color: var(--accent); font-weight: 700; }
+.tabs__icon { font-size: 20px; }
+.tabs__badge[hidden] { display: none; }
+.tabs__badge {
+  position: absolute; top: 6px; left: calc(50% + 6px);
+  background: var(--accent); color: #fff; font-size: 10px; min-width: 16px; height: 16px; border-radius: 8px;
+  display: grid; place-items: center; padding: 0 4px;
+}
+
+.toast {
+  position: fixed; left: 50%; top: 16px; transform: translateX(-50%);
+  background: var(--brand-ink); color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 14px; z-index: 30;
+}
