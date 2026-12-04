@@ -1,9 +1,21 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useParams } from 'react-router-dom';
+import QueuePage from './QueuePage';
+import SubmissionPage from './SubmissionPage';
+import './reviewer.css';
+
+function LegacyRedirect() {
+  const { id } = useParams();
+  return <Navigate to={`/reviewer/submissions/${id}`} replace />;
+}
+
 // Владелец: агент «Консоль проверяющего». Маршруты под /reviewer/*
 export default function ReviewerRoutes() {
   return (
     <Routes>
-      <Route index element={<div>Консоль проверяющего — в разработке</div>} />
+      <Route index element={<QueuePage />} />
+      <Route path="submissions/:id" element={<SubmissionPage />} />
+      {/* Короткая ссылка /reviewer/SUB-1024 → карточка заявки */}
+      <Route path=":id" element={<LegacyRedirect />} />
     </Routes>
   );
 }
