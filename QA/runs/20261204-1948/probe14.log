@@ -1,0 +1,8 @@
+IDE запущена с проектом ~/Downloads/bcc-hackathon-starter. Жду симулятор до 3 минут…
+
+##### промокод
+после ввода: ["BCC10",""] | html иконок: <div class="a-view bcc-input-2__icons"><span class="a-text icon-right-1 bcc-icon  a-text-no-space" style="user-select: none; --icon-size: 24px;"></span></div>
+клик по стрелке → события на иконке: {"touchstart":1,"mousedown":1,"touchend":1,"click":1} | вызовов onApplyPromo: 0 | promoState: ""
+прямой вызов обработчика страницы → promoState: "ok" | экран: ¦ Промокод ¦ Промокод ¦ Скидка применена ¦ Товары ¦ 1 500 ¦ ₸ ¦ Скидка ¦ −150 ¦ ₸ ¦ Доставка ¦ 800 ¦ ₸ ¦ Итого ¦ 2 150 ¦ ₸ ¦ Корзина ¦ Оформить · 2 150 ₸
+экран: д ¦ Скидка применена ¦ Товары ¦ 1 500 ¦ ₸ ¦ Скидка ¦ −150 ¦ ₸ ¦ Доставка ¦ 800 ¦ ₸ ¦ Итого ¦ 2 150 ¦ ₸ ¦ Корзина ¦ Оформить · 2 150 ₸
+exit 0

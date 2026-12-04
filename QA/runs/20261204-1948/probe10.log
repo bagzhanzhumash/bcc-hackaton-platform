@@ -1,0 +1,27 @@
+IDE запущена с проектом ~/Downloads/bcc-hackathon-starter. Жду симулятор до 3 минут…
+
+##### A. сумма на оплате
+spy onAmount
+box input: {"x":-156.7421875,"y":176.0859375,"width":414.6953125,"height":28.765625} | box overlay: {"x":82.96875,"y":189.265625,"width":174.984375,"height":14.3828125}
+клик по полю → amount=2500 value=2500 onAmount=[] экран= ¦ 2 ¦   ¦ 5 ¦ 0 ¦ 0 ¦ | ¦ ₸ ¦ Опл
+Backspace → amount=250 value=250 onAmount=[[250]] экран= ¦ 2 ¦ 5 ¦ 0 ¦ | ¦ ₸ ¦ Оплата ¦ Оп
+цифра 7 → amount=2507 value=2507 onAmount=[[250],[2507]] экран= ¦ 2 ¦   ¦ 5 ¦ 0 ¦ 7 ¦ | ¦ ₸ ¦ Опл
+fill 777 → amount=777 value=777 onAmount=[[250],[2507],[777]] экран= ¦ 7 ¦ 7 ¦ 7 ¦ | ¦ ₸ ¦ Оплата ¦ Оп
+native setter + InputEvent → amount=1234 value=1234 onAmount=[[250],[2507],[777],[1234]] экран= ¦ 1 ¦   ¦ 2 ¦ 3 ¦ 4 ¦ | ¦ ₸ ¦ Опл
+
+##### B. «плюс» в шторке товара
+spy onInc spy onDec spy onQtyInput
+box плюс: {"x":262.1484375,"y":1190.046875,"width":21.5703125,"height":21.578125}
+click: draftQty=1 onInc=[] onQtyInput=[]
+click по иконке: draftQty=1 onInc=[] onQtyInput=[]
+касание CDP: draftQty=1 onInc=[] onQtyInput=[]
+
+##### C. каталог: поиск, затем сортировка
+после поиска и очистки: "8 партнёров" | фокус: INPUT
+сортировка после поиска: sheetMode="sort" «Сортировка» в DOM=1 видима=true «По алфавиту»=1
+хвост экрана: ¦ Аптека Плюс ¦ 1,2 км ¦ 5 ¦ % ¦ Заправка «Qazaq Oil» ¦ 0,9 км ¦ 3 ¦ % ¦ Партнёры с кэшбэком ¦ Сортировка ¦ Сначала больший кэшбэк ¦ Сначала ближе ¦ По алфавиту
+
+консоль: 1 [
+ "warning: setData(...) can only update a mounted component. This usually means you called setData(...) on a unmounted component. Please check the code for the \"/node_modules/@bcc/bcc-design-miniapp/src/dialogs/bottom-sheet-4-0/index\" component of \"tools/examples/cart/in"
+]
+exit 0
