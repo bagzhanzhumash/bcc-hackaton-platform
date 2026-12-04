@@ -332,6 +332,24 @@ export interface SubmissionDetail {
  */
 export const API_BASE = '/api';
 
+/** Ответ POST /api/ownership/token (добавлено аддитивно: instructions — опционально). */
+export interface OwnershipTokenResponse {
+  token: string;
+  fileUrl: string;
+  dnsRecord: string;
+  /** Пошаговые инструкции для партнёра (по-русски). */
+  instructions?: string[];
+}
+
+/** Ответ POST /api/ownership/verify (добавлено аддитивно: reason — опционально, причина отказа). */
+export interface OwnershipVerifyResponse {
+  verified: boolean;
+  method: 'file' | 'dns';
+  checkedAt: string;
+  /** Понятная причина, если verified=false. */
+  reason?: string;
+}
+
 /** Демо-партнёр, от лица которого работает портал партнёра (до Keycloak). */
 export const DEMO_PARTNER = 'ТОО «Coffee Go Kazakhstan»';
 
