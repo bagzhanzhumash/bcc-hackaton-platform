@@ -1,5 +1,5 @@
 import type {
-  CheckRun, CreateSubmissionInput, DecisionInput, PartnerReport, ResubmitInput,
+  CheckRun, CreateSubmissionInput, DecisionInput, OwnershipTokenResponse, OwnershipVerifyResponse, PartnerReport, ResubmitInput,
   Submission, SubmissionDetail, SubmissionListItem,
 } from '@preflight/shared';
 import { API_BASE } from '@preflight/shared';
@@ -20,18 +20,23 @@ export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
 
+const partnerQuery = (partner?: string) => (partner ? `?partner=${encodeURIComponent(partner)}` : '');
+
 const post = <T,>(path: string, body?: unknown) => req<T>(path, { method: 'POST', body: JSON.stringify(body ?? {}) });
 
 export const api = {
-  listSubmissions: () => req<SubmissionListItem[]>('/submissions'),
-  getSubmission: (id: string) => req<SubmissionDetail>(`/submissions/${id}`),
-  getPartnerReport: (id: string) => req<PartnerReport>(`/submissions/${id}/report`),
+  /** Без partner — все заявки (проверяющий); с partner — только заявки этого партнёра. */
+  listSubmissions: (partner?: string) =>
+    req<SubmissionListItem[]>(partner ? `/submissions?partner=${encodeURIComponent(partner)}` : '/submissions'),
+  /** С partner — представление для портала партнёра (без внутренних заметок банка, чужая заявка → 404). */
+  getSubmission: (id: string, partner?: string) => req<SubmissionDetail>(`/submissions/${id}${partnerQuery(partner)}`),
+  getPartnerReport: (id: string, partner?: string) => req<PartnerReport>(`/submissions/${id}/report${partnerQuery(partner)}`),
   createSubmission: (input: CreateSubmissionInput) => post<Submission>('/submissions', input),
   resubmit: (id: string, input: ResubmitInput) => post<Submission>(`/submissions/${id}/resubmit`, input),
   decide: (id: string, input: DecisionInput) => post<Submission>(`/submissions/${id}/decision`, input),
   publish: (id: string) => post<Submission>(`/submissions/${id}/publish`),
-  getRun: (id: string) => req<CheckRun>(`/runs/${id}`),
-  ownershipToken: (domain: string) => post<{ token: string; fileUrl: string; dnsRecord: string }>('/ownership/token', { domain }),
-  verifyOwnership: (domain: string, token: string) => post<{ verified: boolean; method: 'file' | 'dns'; checkedAt: string }>('/ownership/verify', { domain, token }),
+  getRun: (id: string, partner?: string) => req<CheckRun>(`/runs/${id}${partnerQuery(partner)}`),
+  ownershipToken: (domain: string) => post<OwnershipTokenResponse>('/ownership/token', { domain }),
+  verifyOwnership: (domain: string, token: string) => post<OwnershipVerifyResponse>('/ownership/verify', { domain, token }),
   resetDemo: () => post<{ ok: true }>('/demo/reset'),
 };
