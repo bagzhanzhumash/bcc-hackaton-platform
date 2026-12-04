@@ -227,3 +227,6 @@ node_modules/
 test-results/
 playwright-report/
 apps/api/data/db.json
+# Python-шаблон выше игнорирует lib/ — исходники API должны попадать в git
+!apps/api/src/lib/
+e2e/.data/
