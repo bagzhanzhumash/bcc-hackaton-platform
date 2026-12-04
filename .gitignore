@@ -226,7 +226,7 @@ __marimo__/
 node_modules/
 test-results/
 playwright-report/
-apps/api/data/db.json
+platform/apps/api/data/db.json
 # Python-шаблон выше игнорирует lib/ — исходники API должны попадать в git
-!apps/api/src/lib/
-e2e/.data/
+!platform/apps/api/src/lib/
+platform/e2e/.data/
