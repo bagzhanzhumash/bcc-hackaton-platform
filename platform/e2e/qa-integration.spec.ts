@@ -107,7 +107,7 @@ test('qa3. проверяющий открывает BCC Hackathon Starter: на
   await expect(page.getByTestId('gate-blocked')).toBeVisible();
   await expect(page.getByTestId('decision-approve')).toBeDisabled();
 
-  await page.locator('#rv-tabs').getByText('Работоспособность (QA)').click();
+  await page.locator('#rv-tabs').getByText(/^QA\s*\d*$/).first().click();
   const tab = page.getByTestId('tab-qa');
   await expect(tab).toBeVisible();
   const finding = tab.locator('[data-pw^="finding-"][data-pw$="-BUG-01"]');

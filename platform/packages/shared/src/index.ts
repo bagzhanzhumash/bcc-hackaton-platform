@@ -113,7 +113,7 @@ export interface Submission {
 // ───────────── Прогон автопроверки ─────────────
 
 export type ServiceKind = 'security' | 'qa';
-export const SERVICE_LABEL: Record<ServiceKind, string> = { security: 'Безопасность (ИБ)', qa: 'Работоспособность (QA)' };
+export const SERVICE_LABEL: Record<ServiceKind, string> = { security: 'Безопасность (ИБ)', qa: 'QA' };
 
 export type CheckStatus = 'pending' | 'running' | 'passed' | 'failed' | 'skipped';
 

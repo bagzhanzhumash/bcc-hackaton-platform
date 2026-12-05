@@ -93,7 +93,7 @@ export function StepScenarios({ form, set, errors }: { form: WizardForm; set: (p
             </ul>
           </div>
           <div>
-            <p className="pp-will-check__svc"><IconChecklist size={18} />Работоспособность (QA)</p>
+            <p className="pp-will-check__svc"><IconChecklist size={18} />QA</p>
             <ul className="pp-checklist">
               {qa.map((t) => <li key={t}><IconCheckCircle size={16} />{t}</li>)}
             </ul>

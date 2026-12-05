@@ -116,3 +116,20 @@ test('портал партнёра', async ({ page, request }) => {
   await settle(page);
   await shot(page, 'partner-report');
 });
+
+test('слайды ИБ и QA для презентации (1920×1080)', async ({ browser }) => {
+  test.skip(test.info().project.name === 'v2', 'слайды есть только в v1');
+  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, baseURL: test.info().project.use.baseURL });
+  const out = process.env.PREFLIGHT_SCREENSHOTS_DIR ?? 'docs/screenshots/presentation';
+  for (const [id, svc, name] of [
+    ['SUB-1001', 'security', 'slide-security-coffee-go'],
+    ['SUB-1001', 'qa', 'slide-qa-coffee-go'],
+    ['SUB-1008', 'qa', 'slide-qa-hackathon-starter'],
+  ] as const) {
+    await page.goto(`/reviewer/submissions/${id}/slide/${svc}`);
+    await expect(page.getByTestId(`slide-${svc}`)).toBeVisible();
+    await settle(page);
+    await page.screenshot({ path: `${out}/${name}.png` });
+  }
+  await page.close();
+});

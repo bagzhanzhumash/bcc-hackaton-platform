@@ -1,0 +1,91 @@
+/* Левая панель консоли проверяющего: заявки вместо меню. Только токены bcc-styles. */
+
+.rail {
+  position: sticky; top: 0; height: 100vh; width: 320px; flex-shrink: 0; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 12px; padding: 20px 14px 16px;
+  background: var(--b-color-object-bg-neutral-weak-0);
+  border-right: 1px solid var(--b-color-stroke-neutral-strong-100);
+}
+.rail__brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 8px; }
+.rail__product {
+  font-family: var(--b-font-family-heading); font-weight: 700; font-size: 17px;
+  color: var(--b-color-text-neutral-strong-900); padding-left: 10px; border-left: 1px solid var(--b-color-stroke-neutral-strong-200);
+}
+
+.rail__overview {
+  all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 12px; font-size: 15px; font-weight: 500; color: var(--b-color-text-neutral-strong-800);
+}
+.rail__overview:hover { background: var(--b-color-object-bg-neutral-weak-50); }
+.rail__overview--active { background: var(--b-color-object-bg-brand-weak-100); color: var(--b-color-text-brand-strong-600); font-weight: 600; }
+.rail__overview-count {
+  margin-left: auto; min-width: 24px; height: 22px; padding: 0 7px; box-sizing: border-box; border-radius: 11px;
+  display: inline-grid; place-items: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+  background: var(--b-color-object-bg-inverse-strong-800); color: #fff;
+}
+
+.rail__search input {
+  width: 100%; box-sizing: border-box; height: 38px; padding: 0 12px; border-radius: 10px; font: inherit; font-size: 14px;
+  border: 1px solid var(--b-color-stroke-neutral-strong-200); background: var(--b-color-object-bg-neutral-weak-50);
+  color: var(--b-color-text-neutral-strong-900);
+}
+.rail__search input::placeholder { color: var(--b-color-text-neutral-strong-500); }
+.rail__search input:focus-visible { outline: 2px solid var(--b-color-stroke-focus-strong-500); outline-offset: 1px; background: var(--b-color-object-bg-neutral-weak-0); }
+.rail__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.rail__list { flex: 1; overflow-y: auto; margin: 0 -6px; padding: 0 6px; display: flex; flex-direction: column; gap: 18px; }
+.rail__hint { margin: 8px; font-size: 14px; color: var(--b-color-text-neutral-strong-600); }
+.rail__retry { all: unset; cursor: pointer; color: var(--b-color-text-brand-strong-600); font-weight: 500; }
+
+.rail__group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.rail__group-title {
+  display: flex; align-items: baseline; justify-content: space-between; margin: 0 8px 6px;
+  font-size: 13px; line-height: 18px; font-weight: 600; color: var(--b-color-text-neutral-strong-600);
+}
+.rail__group-title span { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.rail-item {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 100%; position: relative;
+  display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  padding: 9px 10px 9px 12px; border-radius: 12px;
+}
+.rail-item::before {
+  content: ''; position: absolute; left: 3px; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: transparent;
+}
+.rail-item--critical::before { background: var(--b-color-object-bg-error-strong-500); }
+.rail-item--high::before { background: var(--b-color-red-300); }
+.rail-item:hover { background: var(--b-color-object-bg-neutral-weak-50); }
+.rail-item:focus-visible { outline: 2px solid var(--b-color-stroke-focus-strong-500); outline-offset: -2px; }
+.rail-item--active { background: var(--b-color-object-bg-brand-weak-100); }
+.rail-item--active:hover { background: var(--b-color-object-bg-brand-weak-100); }
+.rail-item--active .rail-item__name { color: var(--b-color-text-brand-strong-600); }
+
+.rail-item__icon {
+  width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 13px; font-weight: 700;
+  background: var(--b-color-object-bg-neutral-weak-100); color: var(--b-color-text-neutral-strong-700);
+}
+.rail-item--active .rail-item__icon { background: var(--b-color-object-bg-brand-strong-500); color: #fff; }
+.rail-item__body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rail-item__name { font-size: 15px; line-height: 20px; font-weight: 600; color: var(--b-color-text-neutral-strong-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rail-item__meta { display: flex; gap: 8px; font-size: 13px; line-height: 18px; color: var(--b-color-text-neutral-strong-600); white-space: nowrap; }
+.rail-item__status--in_review { color: var(--b-color-text-process-strong-500); }
+.rail-item__status--auto_check { color: var(--b-color-text-process-strong-500); }
+.rail-item__status--changes_requested { color: var(--b-color-text-warning-strong-600); }
+.rail-item__status--approved, .rail-item__status--published { color: var(--b-color-text-success-strong-600); }
+.rail-item__status--rejected { color: var(--b-color-text-error-strong-500); }
+
+.rail-item__side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.rail-item__counts { display: inline-flex; gap: 3px; }
+.rail-cnt {
+  min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 5px; display: inline-grid; place-items: center;
+  font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.rail-cnt--critical { background: var(--b-color-object-bg-error-strong-500); color: #fff; }
+.rail-cnt--high { background: var(--b-color-object-bg-error-weak-100); color: var(--b-color-red-700); }
+.rail-item__age { font-size: 12px; color: var(--b-color-text-neutral-strong-600); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rail-item__pulse {
+  width: 10px; height: 10px; border-radius: 50%; background: var(--b-color-object-bg-process-strong-500);
+  animation: rail-pulse 1.4s ease-in-out infinite;
+}
+@keyframes rail-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .rail-item__pulse { animation: none; } }

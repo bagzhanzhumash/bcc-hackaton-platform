@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Alert, Skeleton, Tabs } from 'bcc-design';
+import { Alert, Button, Skeleton, Tabs } from 'bcc-design';
 import type { CheckRun, Finding, ServiceKind, SubmissionDetail, SubmissionStatus } from '@preflight/shared';
 import { EmptyState, PageHeader, RunLiveView, StatusTag, VerdictBanner, formatDate } from '../components';
 import { ApiError } from '../api/client';
@@ -12,6 +12,7 @@ import { SummaryTab } from './tabs/SummaryTab';
 import { ServiceTab } from './tabs/ServiceTab';
 import { EvidenceTab } from './tabs/EvidenceTab';
 import { HistoryTab } from './tabs/HistoryTab';
+import { StatusTrack, ServiceStatusPair } from './StatusOverview';
 import { countFindings, criticalWord, diffRuns, highWord } from './helpers';
 
 type WorkTab = 'summary' | 'security' | 'qa' | 'evidence' | 'history';
@@ -118,6 +119,13 @@ export default function SubmissionPage() {
         breadcrumbs={[{ title: 'Очередь проверки', link: '/reviewer' }, { title: `${s.appName} ${version}` }]}
         title={s.appName}
         titleAddon={<><StatusTag status={s.status} size="md" /><OfflineBadge /></>}
+        actions={run && run.state === 'done' ? (
+          <div className="rv-slide-actions" data-pw="slide-actions">
+            <span className="rv-slide-actions__label">Слайд для презентации</span>
+            <Button size="s" view="neutralFilledSecondary" onClick={() => window.open(`/reviewer/submissions/${s.id}/slide/security`, '_blank')}>ИБ</Button>
+            <Button size="s" view="neutralFilledSecondary" onClick={() => window.open(`/reviewer/submissions/${s.id}/slide/qa`, '_blank')}>QA</Button>
+          </div>
+        ) : undefined}
         subtitle={
           <span className="rv-subtitle">
             <span>{s.partnerName}</span>
@@ -135,6 +143,7 @@ export default function SubmissionPage() {
 
       <div className="rv-work">
         <div className="rv-work__main">
+          <StatusTrack submission={s} run={run} />
           {live && run ? (
             <>
               <Passport submission={s} />
@@ -153,6 +162,7 @@ export default function SubmissionPage() {
                 eyebrow={`Вердикт платформы · прогон №${run.number} · версия ${run.version} · ${formatDate(run.finishedAt ?? run.startedAt)}`}
                 text={verdictText(run, s.status)}
               />
+              <ServiceStatusPair run={run} onOpen={(svc) => { setTab(svc); setTimeout(() => document.getElementById('rv-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 0); }} />
               <RulesLegend />
               {diff && prevRun && <RunComparison diff={diff} prevNumber={prevRun.number} prevVersion={prevRun.version} onOpen={openFinding} />}
               <Passport submission={s} />
@@ -162,7 +172,7 @@ export default function SubmissionPage() {
                   tabs={[
                     { id: 'summary', title: 'Сводка' },
                     { id: 'security', title: 'Безопасность (ИБ)', counter: findingsBy('security') || undefined },
-                    { id: 'qa', title: 'Работоспособность (QA)', counter: findingsBy('qa') || undefined },
+                    { id: 'qa', title: 'QA', counter: findingsBy('qa') || undefined },
                     { id: 'evidence', title: 'Доказательства', counter: run.findings.reduce((n, f) => n + f.evidence.length, 0) || undefined },
                     { id: 'history', title: 'История', counter: detail.runs.length > 1 ? detail.runs.length : undefined },
                   ]}

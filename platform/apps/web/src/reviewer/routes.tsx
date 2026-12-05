@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import QueuePage from './QueuePage';
 import SubmissionPage from './SubmissionPage';
+import SlidePage from './SlidePage';
 import './reviewer.css';
 
 function LegacyRedirect() {
@@ -14,6 +15,7 @@ export default function ReviewerRoutes() {
     <Routes>
       <Route index element={<QueuePage />} />
       <Route path="submissions/:id" element={<SubmissionPage />} />
+      <Route path="submissions/:id/slide/:service" element={<SlidePage />} />
       {/* Короткая ссылка /reviewer/SUB-1024 → карточка заявки */}
       <Route path=":id" element={<LegacyRedirect />} />
     </Routes>

@@ -176,7 +176,7 @@ export default function SubmissionPage() {
                 <TabsList id="rv-tabs" aria-label="Разделы проверки" className="sticky top-16 z-20 -mx-1 gap-y-0 bg-canvas px-1 sm:flex-wrap sm:overflow-x-visible">
                   <TabsTrigger className="px-2.5" value="summary">Сводка</TabsTrigger>
                   <TabsTrigger className="px-2.5" value="security" count={findingsBy('security').length || undefined} tone={criticalBy('security') ? 'critical' : 'neutral'}>Безопасность (ИБ)</TabsTrigger>
-                  <TabsTrigger className="px-2.5" value="qa" count={findingsBy('qa').length || undefined} tone={criticalBy('qa') ? 'critical' : 'neutral'}>Работоспособность (QA)</TabsTrigger>
+                  <TabsTrigger className="px-2.5" value="qa" count={findingsBy('qa').length || undefined} tone={criticalBy('qa') ? 'critical' : 'neutral'}>QA</TabsTrigger>
                   <TabsTrigger className="px-2.5" value="evidence" count={evidenceCount || undefined}>Доказательства</TabsTrigger>
                   <TabsTrigger className="px-2.5" value="history" count={detail.runs.length > 1 ? detail.runs.length : undefined}>История</TabsTrigger>
                 </TabsList>

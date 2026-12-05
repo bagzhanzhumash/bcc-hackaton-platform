@@ -5,6 +5,7 @@ import type { NavigationItem } from 'bcc-design';
 import { DEMO_PARTNER, type Role } from '@preflight/shared';
 import { api } from '../api/client';
 import { useRole } from './RoleContext';
+import { ReviewerRail } from '../reviewer/ReviewerRail';
 import { IconInbox, IconList, IconPlus, IconQueue, IconRefresh } from '../components/icons';
 import './shell.css';
 
@@ -90,22 +91,29 @@ export function Layout({ children }: { children: ReactNode }) {
   const nav = useMemo(() => NAV[role], [role]);
   const user = USER[role];
 
+  // Слайд для презентации — полноэкранный, без каркаса.
+  if (/\/slide\//.test(pathname)) return <>{children}</>;
+
   return (
     <SnackbarProvider>
       <div className="pf-shell">
-        <Sidebar
-          className="pf-shell__sidebar"
-          type="admin"
-          navigationList={nav}
-          activeLink={isDev ? '' : activeLink}
-          handleNavigate={(link) => navigate(link)}
-          customHeaderLogo={
-            <div className="pf-brand">
-              <Logotype.Bcc size="sm" />
-              <span className="pf-brand__product">Preflight</span>
-            </div>
-          }
-        />
+        {role === 'reviewer' && !isDev ? (
+          <ReviewerRail />
+        ) : (
+          <Sidebar
+            className="pf-shell__sidebar"
+            type="admin"
+            navigationList={nav}
+            activeLink={isDev ? '' : activeLink}
+            handleNavigate={(link) => navigate(link)}
+            customHeaderLogo={
+              <div className="pf-brand">
+                <Logotype.Bcc size="sm" />
+                <span className="pf-brand__product">Preflight</span>
+              </div>
+            }
+          />
+        )}
 
         <div className="pf-shell__main">
           <HeaderDesktop
