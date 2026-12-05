@@ -244,7 +244,7 @@ export default function ShowcasePage() {
 
   return (
     <div className="sl-stage">
-      <div className="sl-frame" style={{ width: W, height: H, transform: `scale(${k})` }}>
+      <div className="sl-frame" style={{ width: W, height: H, transform: `translate(-50%, -50%) scale(${k})` }}>
         {error ? (
           <div className="sl-msg">Не удалось загрузить заявку {id}: {error}. <Link to={`/reviewer/submissions/${id}`}>Вернуться к заявке</Link></div>
         ) : !detail || !items ? (

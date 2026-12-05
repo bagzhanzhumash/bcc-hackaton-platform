@@ -3,7 +3,8 @@
   position: fixed; inset: 0; overflow: hidden; display: grid; place-items: center;
   background: var(--b-color-object-bg-inverse-strong-900);
 }
-.sl-frame { flex-shrink: 0; transform-origin: center center; background: var(--b-color-object-bg-neutral-weak-0); position: relative; }
+/* Кадр 1920×1080 центрируется абсолютно и масштабируется под окно: grid-центрирование ломается, когда кадр шире окна. */
+.sl-frame { position: absolute; left: 50%; top: 50%; transform-origin: center center; background: var(--b-color-object-bg-neutral-weak-0); }
 .sl-msg { height: 100%; display: grid; place-items: center; font-size: 28px; color: var(--b-color-text-neutral-strong-700); padding: 80px; text-align: center; }
 
 .sl { width: 100%; height: 100%; box-sizing: border-box; padding: 56px 72px 56px; display: grid; grid-template-rows: auto 1fr auto; gap: 36px; font-family: var(--b-font-family-base); color: var(--b-color-text-neutral-strong-900); }
