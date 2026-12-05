@@ -4,13 +4,20 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * E2E BCC Preflight. Запуск: npx playwright test (или npm run test:e2e).
  *
- * Поднимает api (8787, мок-прогон 8 с, отдельная база e2e/.data/db.json) и web (5173).
- * Если серверы уже запущены (npm run dev), они переиспользуются — тогда длительность
+ * Одни и те же спецификации гоняются на двух фронтах:
+ *   - проект v1 — apps/web (bcc-design), http://localhost:5173;
+ *   - проект v2 — apps/web-v2 (дизайн v2 «Табло»), http://localhost:5174.
+ * Только один фронт: npx playwright test --project=v1 (или --project=v2).
+ *
+ * Поднимает api (8787, мок-прогон 8 с, отдельная база e2e/.data/db.json), web (5173) и web-v2 (5174).
+ * Если серверы уже запущены (npm run dev / dev:v2), они переиспользуются — тогда длительность
  * прогона берётся из их окружения (для быстрых тестов запускайте api с PREFLIGHT_RUN_SECONDS=8).
  *
- * Тесты меняют общее состояние API, поэтому идут строго последовательно (workers: 1)
- * и каждый файл начинает со сброса демо (POST /api/demo/reset).
+ * Тесты меняют общее состояние API, поэтому идут строго последовательно (workers: 1, проекты —
+ * один за другим), и каждый файл начинает со сброса демо (POST /api/demo/reset).
  */
+const desktop = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } };
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
@@ -30,7 +37,10 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: 'off',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } }],
+  projects: [
+    { name: 'v1', use: { ...desktop, baseURL: 'http://localhost:5173' } },
+    { name: 'v2', use: { ...desktop, baseURL: 'http://localhost:5174' } },
+  ],
   webServer: [
     {
       command: 'npm run start -w apps/api',
@@ -42,6 +52,12 @@ export default defineConfig({
     {
       command: 'npm run dev -w apps/web',
       url: 'http://localhost:5173',
+      reuseExistingServer: true,
+      timeout: 60_000,
+    },
+    {
+      command: 'npm run dev -w apps/web-v2',
+      url: 'http://localhost:5174',
       reuseExistingServer: true,
       timeout: 60_000,
     },

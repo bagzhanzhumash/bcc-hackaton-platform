@@ -69,7 +69,18 @@ npm run dev -w apps/demo-miniapp       # http://127.0.0.1:5180
 npm run capture -w apps/demo-miniapp   # перезаписать доказательства в apps/web/public/evidence/coffee-go/
 ```
 
-Прочие команды: `npm run typecheck` (shared, api, web, e2e), `npm run build` (сборка web).
+Прочие команды: `npm run typecheck` (shared, api, web, web-v2, e2e), `npm run build` (сборка web).
+
+### Вторая версия фронта (v2)
+
+`apps/web-v2` — альтернативный фронт на открытых библиотеках (Radix, Tailwind, sonner, motion, TanStack Table) со своей дизайн-системой «Табло», без `bcc-design`. API, маршруты, сценарии и правила те же, что у v1. Подробности и сравнение с v1 — в [`docs/design-v2.md`](docs/design-v2.md).
+
+```bash
+npm run dev:v2         # api на :8787 и web-v2 на :5174
+npm run build:v2       # сборка web-v2
+```
+
+Откройте http://localhost:5174. v1 и v2 можно держать запущенными одновременно: `npm run dev` (5173) и `npm run dev -w apps/web-v2` (5174) используют один API на :8787. Для короткого прогона: `PREFLIGHT_RUN_SECONDS=20 npm run dev:v2`. Снимки экранов v2 лежат в [`docs/screenshots/v2/`](docs/screenshots/v2/).
 
 ## Демо-маршрут для презентации
 
@@ -107,11 +118,12 @@ UI, оркестратор и контракт менять не нужно. П�
 
 ## Тесты
 
-Сквозные тесты Playwright лежат в [`e2e/`](e2e/), конфиг — [`playwright.config.ts`](playwright.config.ts). Тесты сами поднимают api на :8787 (мок-прогон 8 секунд, отдельная база `e2e/.data/db.json`) и web на :5173. Если серверы уже запущены, тесты их переиспользуют, поэтому для быстрого прогона запускайте api с `PREFLIGHT_RUN_SECONDS=8`.
+Сквозные тесты Playwright лежат в [`e2e/`](e2e/), конфиг — [`playwright.config.ts`](playwright.config.ts). Тесты сами поднимают api на :8787 (мок-прогон 8 секунд, отдельная база `e2e/.data/db.json`), web на :5173 и web-v2 на :5174. Одни и те же спецификации идут в двух проектах Playwright: `v1` и `v2`. Если серверы уже запущены, тесты их переиспользуют, поэтому для быстрого прогона запускайте api с `PREFLIGHT_RUN_SECONDS=8`.
 
 ```bash
-npx playwright test                 # или npm run test:e2e; отчёт: npx playwright show-report
-PREFLIGHT_SCREENSHOTS=1 npx playwright test screenshots   # обновить docs/screenshots/*.png
+npx playwright test                 # оба фронта (или npm run test:e2e); отчёт: npx playwright show-report
+npx playwright test --project=v2    # только v2 (или --project=v1)
+PREFLIGHT_SCREENSHOTS=1 npx playwright test screenshots   # снимки: v1 → docs/screenshots/, v2 → docs/screenshots/v2/
 ```
 
 | Файл | Что проверяет |

@@ -2,6 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     { "name": "preflight-api", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "platform", "run", "dev", "-w", "apps/api"], "port": 8787 },
-    { "name": "preflight-web", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "platform", "run", "dev", "-w", "apps/web"], "port": 5173 }
+    { "name": "preflight-web", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "platform", "run", "dev", "-w", "apps/web"], "port": 5173 },
+    { "name": "preflight-web-v2", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "platform", "run", "dev", "-w", "apps/web-v2"], "port": 5174 }
   ]
 }

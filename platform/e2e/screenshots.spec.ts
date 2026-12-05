@@ -1,6 +1,8 @@
 /**
  * Снимки ключевых экранов для презентации (1440×900) → docs/screenshots/*.png.
  * Не входит в обычный прогон: PREFLIGHT_SCREENSHOTS=1 npx playwright test screenshots
+ * Проект v1 пишет в docs/screenshots, v2 — в docs/screenshots/v2 (снимки v1 не перезаписываются);
+ * PREFLIGHT_SCREENSHOTS_DIR переопределяет каталог.
  */
 import { expect, test, type Page } from '@playwright/test';
 import type { Submission } from '@preflight/shared';
@@ -9,8 +11,9 @@ import { API, clearStorage, field, resetDemo } from './helpers';
 test.skip(!process.env.PREFLIGHT_SCREENSHOTS, 'снимки экранов — только с PREFLIGHT_SCREENSHOTS=1');
 test.describe.configure({ mode: 'serial' });
 
-const DIR = 'docs/screenshots';
-const shot = (page: Page, name: string) => page.screenshot({ path: `${DIR}/${name}.png` });
+const dir = () =>
+  process.env.PREFLIGHT_SCREENSHOTS_DIR ?? (test.info().project.name === 'v2' ? 'docs/screenshots/v2' : 'docs/screenshots');
+const shot = (page: Page, name: string) => page.screenshot({ path: `${dir()}/${name}.png` });
 
 async function settle(page: Page) {
   await page.waitForLoadState('networkidle');

@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * BCC Preflight v2 — дизайн-токены «Табло» (см. docs/design-v2.md).
+ * Значения — RGB-каналы, чтобы Tailwind мог добавлять прозрачность: bg-critical/10.
+ */
+@layer base {
+  :root {
+    /* Поверхности */
+    --c-canvas: 236 241 246;      /* #ECF1F6 фон страницы — холодный «туман» */
+    --c-surface: 255 255 255;     /* #FFFFFF панели */
+    --c-sunken: 245 248 250;      /* #F5F8FA утопленные зоны, строки таблиц */
+    --c-line: 217 225 233;        /* #D9E1E9 */
+    --c-line-strong: 192 204 216; /* #C0CCD8 */
+
+    /* Текст */
+    --c-ink: 15 30 48;            /* #0F1E30 основной */
+    --c-ink-2: 68 86 106;         /* #44566A вторичный */
+    --c-ink-3: 86 104 123;        /* #56687B приглушённый (5.7:1 на белом, 5.0:1 на фоне canvas) */
+
+    /* «Борт» — корпус табло, боковая панель */
+    --c-board: 14 34 56;          /* #0E2238 */
+    --c-board-2: 22 49 78;        /* #16314E */
+    --c-board-3: 36 67 102;       /* #244366 */
+    --c-board-ink: 226 234 243;   /* #E2EAF3 текст на борту */
+    --c-board-mute: 140 162 186;  /* #8CA2BA приглушённый текст на борту */
+
+    /* Действие */
+    --c-cobalt: 30 77 216;        /* #1E4DD8 основные кнопки, ссылки, фокус */
+    --c-cobalt-hover: 24 64 184;  /* #1840B8 */
+    --c-cobalt-soft: 232 238 253; /* #E8EEFD */
+    --c-cobalt-ink: 22 56 160;    /* #1638A0 */
+    --c-beacon: 242 183 5;        /* #F2B705 маяк — только знак продукта */
+
+    /* Сигналы серьёзности — по иерархии авиационных табло */
+    --c-critical: 200 16 46;      /* #C8102E Warning */
+    --c-critical-soft: 253 236 239;
+    --c-critical-ink: 163 13 37;
+    --c-high: 200 65 12;          /* #C8410C Caution (белый текст 5.0:1) */
+    --c-high-soft: 255 240 230;
+    --c-high-ink: 166 54 10;
+    --c-medium: 214 152 0;        /* #D69800 Advisory */
+    --c-medium-soft: 255 246 217;
+    --c-medium-ink: 122 82 0;
+    --c-low: 90 107 126;          /* #5A6B7E Memo */
+    --c-low-soft: 237 241 245;
+    --c-low-ink: 68 86 106;
+    --c-ok: 18 128 92;            /* #12805C Normal */
+    --c-ok-soft: 228 245 238;
+    --c-ok-ink: 12 99 70;
+
+    color-scheme: light;
+  }
+
+  html { -webkit-text-size-adjust: 100%; }
+  html, body, #root { min-height: 100%; }
+  body {
+    @apply bg-canvas font-sans text-md text-ink antialiased;
+    font-feature-settings: 'ss01' on, 'cv11' on;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 { @apply text-ink; font-weight: 650; }
+  ::selection { background: rgb(var(--c-cobalt) / 0.18); }
+
+  :focus-visible { outline: 2px solid rgb(var(--c-cobalt)); outline-offset: 2px; border-radius: 4px; }
+
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Панель — базовая поверхность. Без «одинаковых карточек»: иерархию задают радиус и рамка. */
+  .panel { @apply rounded-lg border border-line bg-surface shadow-panel; }
+
+  /* Подпись секции внутри карточки */
+  .section-label { @apply mb-1.5 text-sm font-semibold text-ink-2; }
+
+  /* Оверлей и контент диалогов Radix */
+  .overlay { @apply fixed inset-0 z-50 bg-board/55 backdrop-blur-[2px]; }
+  .overlay[data-state='open'] { animation: fade-in 160ms ease-out both; }
+  .overlay[data-state='closed'] { animation: fade-in 120ms ease-in reverse both; }
+  .dialog-content[data-state='open'] { animation: pop-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  /* Подсветка синтаксиса в CodeBlock (минимальная, без зависимостей) */
+  .code-tok-com { color: #7f93ab; font-style: italic; }
+  .code-tok-str { color: #9fd89a; }
+  .code-tok-kw { color: #8fb4ff; }
+  .code-tok-num { color: #f5c26b; }
+  .code-tok-http { color: #f2b705; font-weight: 600; }
+
+  /* Штриховка «доказательство генерируется» */
+  .hatch {
+    background-image: repeating-linear-gradient(135deg, rgb(var(--c-sunken)) 0 10px, rgb(var(--c-canvas)) 10px 20px);
+  }
+
+  /* Тонкая полоса прокрутки в плотных областях */
+  .scroll-thin { scrollbar-width: thin; scrollbar-color: rgb(var(--c-line-strong)) transparent; }
+}
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-in {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.97); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}

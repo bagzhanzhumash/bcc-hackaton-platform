@@ -230,3 +230,4 @@ platform/apps/api/data/db.json
 # Python-шаблон выше игнорирует lib/ — исходники API должны попадать в git
 !platform/apps/api/src/lib/
 platform/e2e/.data/
+*.tsbuildinfo
