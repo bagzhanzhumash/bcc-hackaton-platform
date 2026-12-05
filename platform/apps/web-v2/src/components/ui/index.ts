@@ -1,0 +1,22 @@
+/** UI-примитивы v2 (Radix + Tailwind, в духе shadcn). Доменные компоненты — в ../index.ts. */
+export { Button, buttonVariants } from './Button';
+export type { ButtonProps } from './Button';
+export { Spinner } from './Spinner';
+export { Tag, tagVariants } from './Tag';
+export type { TagProps, TagTone } from './Tag';
+export { Panel } from './Panel';
+export type { PanelProps } from './Panel';
+export { Callout } from './Callout';
+export type { CalloutProps, CalloutTone } from './Callout';
+export { Skeleton, SkeletonText, PageSkeleton } from './Skeleton';
+export { Progress } from './Progress';
+export type { ProgressTone } from './Progress';
+export { Field, Input, Textarea, Select } from './Field';
+export type { FieldProps, InputProps, TextareaProps, SelectProps } from './Field';
+export { Checkbox, RadioCards, Segmented } from './Choice';
+export type { CheckboxProps, ChoiceOption, RadioCardsProps, SegmentedProps } from './Choice';
+export { Modal } from './Modal';
+export type { ModalProps } from './Modal';
+export { Tabs, TabsList, TabsTrigger, TabsContent } from './Tabs';
+export { Tooltip, TooltipProvider } from './Tooltip';
+export { Toaster, toast } from './Toaster';
