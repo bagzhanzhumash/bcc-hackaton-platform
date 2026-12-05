@@ -126,3 +126,37 @@ test('f7. одобрить при критичных нельзя даже с «
   });
   expect(res.status()).toBe(409);
 });
+
+test('f8. сид: ИБ — ответы SecGate (правила MA-/SRV-), проверки по правилам, секреты замаскированы партнёру', async ({ request }) => {
+  const detail = (await (await request.get(`${API}/submissions/SUB-1001`)).json()) as SubmissionDetail;
+  const run = detail.currentRun!;
+  const sec = run.findings.filter((f) => f.service === 'security');
+  expect(sec.length).toBeGreaterThan(0);
+  for (const f of sec) {
+    expect(f.guidelineRef).toContain('MA-');
+    expect(f.internalNote).toContain('SecGate');
+  }
+  const key = sec.find((f) => f.guidelineRef === 'SecGate MA-SEC-001')!;
+  expect(key.severity).toBe('critical');
+  expect(key.codeLocation?.file).toBe('client/main.js');
+  expect(key.evidence[0]?.kind).toBe('code');
+
+  // Каждое правило SecGate — проверка ИБ; проваленная ведёт к своей находке
+  const checks = run.checks.filter((c) => c.service === 'security');
+  expect(checks.length).toBeGreaterThanOrEqual(17);
+  expect(checks.every((c) => /^(MA|SRV|AI)-[A-Z]+-\d{3}/.test(c.id))).toBe(true);
+  for (const c of checks.filter((x) => x.status === 'failed')) expect(sec.some((f) => f.id === c.findingId)).toBe(true);
+  expect(checks.find((c) => c.id === 'MA-SEC-001')?.category).toBe('Секреты и ключи');
+
+  // Партнёр видит ключ только до префикса
+  const report = (await (await request.get(`${API}/submissions/SUB-1001/report`)).json()) as PartnerReport;
+  const partnerKey = report.mustFix.find((f) => f.guidelineRef === 'SecGate MA-SEC-001')!;
+  expect(partnerKey.evidence[0].content).toContain('cg_live_DE…***');
+  expect(partnerKey.codeLocation?.snippet).not.toContain('cg_live_DEMO4f9a');
+
+  // TaxiGo — реальный скан чистого H5-примера: ни одной находки ИБ
+  const taxi = (await (await request.get(`${API}/submissions/SUB-1005`)).json()) as SubmissionDetail;
+  expect(taxi.currentRun!.findings.filter((f) => f.service === 'security')).toHaveLength(0);
+  expect(taxi.currentRun!.checks.filter((c) => c.service === 'security').every((c) => c.status === 'passed')).toBe(true);
+  expect(taxi.currentRun!.verdict).toBe('ready');
+});

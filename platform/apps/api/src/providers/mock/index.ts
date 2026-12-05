@@ -1,10 +1,11 @@
 /**
- * Мок-провайдеры ИБ и QA. «Живут» по времени: прогон длится PREFLIGHT_RUN_SECONDS (по умолчанию 75).
+ * Мок-провайдеры ИБ и QA. Мок ИБ остался только для SECURITY_PROVIDER=mock (по умолчанию — SecGate).
+ * «Живут» по времени: прогон длится PREFLIGHT_RUN_SECONDS (по умолчанию 75).
  * Состояние вычисляется из детерминированного плана (plan.ts) по прошедшему времени.
  */
 import type { Submission } from '@preflight/shared';
 import type { ProviderRunHandle, ProviderStartContext, ProviderStatus, QaTestProvider, SecurityScanProvider } from '../types.js';
-import { buildQaPlan, buildQaPlanWith, buildSecurityPlan, buildSecurityPlanWith, simulate, type ServicePlan } from './plan.js';
+import { buildQaPlan, buildQaPlanWith, buildSecurityPlan, simulate, type ServicePlan } from './plan.js';
 import type { FindingProfile } from './profiles.js';
 
 export function runDurationMs(): number {
@@ -48,14 +49,8 @@ export class MockQaProvider extends MockProvider implements QaTestProvider {
   }
 }
 
-/** Для сида: мгновенно получить завершённые результаты обоих сервисов (с историческими датами). */
-export function simulateCompleted(sub: Submission, version: string, ctx: ProviderStartContext, profile: FindingProfile, runMs = 75_000) {
-  const started = ctx.startedAt.getTime();
-  const sec = buildSecurityPlanWith(sub, version, ctx, runMs, profile);
+/** Для сида: мгновенно получить завершённый прогон мок-QA (с историческими датами). ИБ в сиде — SecGate. */
+export function simulateQaCompleted(sub: Submission, version: string, ctx: ProviderStartContext, profile: FindingProfile, runMs = 75_000) {
   const qa = buildQaPlanWith(sub, version, ctx, runMs, profile);
-  return {
-    security: simulate(sec, Infinity, started),
-    qa: simulate(qa, Infinity, started),
-    totalMs: Math.max(sec.totalMs, qa.totalMs),
-  };
+  return { qa: simulate(qa, Infinity, ctx.startedAt.getTime()), totalMs: qa.totalMs };
 }

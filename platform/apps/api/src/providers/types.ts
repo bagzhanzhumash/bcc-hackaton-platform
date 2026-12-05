@@ -1,8 +1,9 @@
 /**
  * Интерфейсы провайдеров автопроверки — ЕДИНСТВЕННАЯ точка замены моков на реальные сервисы.
  *
- * Сейчас: src/providers/mock/* — моки, которые «живут» по времени (PREFLIGHT_RUN_SECONDS).
- * Позже: src/providers/http/* — клиенты к сервисам коллег (ИБ и QA).
+ * Сейчас: ИБ — src/providers/secgate/* (SecGate: живая проверка или записи реальных ответов);
+ *         QA — src/providers/preflightQa/* (QA-сервис Диаса) и мок src/providers/mock/* для остальных заявок.
+ * Заготовка: src/providers/http/* — клиенты к сервисам по HTTP.
  *
  * Как подключить реальный сервис:
  *  1. Реализуйте SecurityScanProvider / QaTestProvider (см. заготовки в src/providers/http/*):

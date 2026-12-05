@@ -1,6 +1,6 @@
 # BCC Preflight API (`apps/api`)
 
-REST API платформы BCC Preflight на Node и Hono. Сервис ИБ — мок за интерфейсом провайдера; сервис QA — реальный QA-сервис Диаса (`QA/`, импорт прогона) для его цели и мок для остальных заявок. Контракт описан в `packages/shared/src/index.ts`, термины — в `CONTEXT.md`.
+REST API платформы BCC Preflight на Node и Hono. Сервис ИБ — SecGate (`secgate/`, провайдер `secgate`: живая проверка или записи реальных ответов); сервис QA — реальный QA-сервис Диаса (`QA/`, импорт прогона) для его цели и мок для остальных заявок. Контракт описан в `packages/shared/src/index.ts`, термины — в `CONTEXT.md`.
 
 ## Запуск
 
@@ -13,9 +13,11 @@ npm run typecheck -w apps/api
 | Переменная | По умолчанию | Назначение |
 |---|---|---|
 | `PORT` | `8787` | Порт сервера |
-| `PREFLIGHT_RUN_SECONDS` | `75` | Длительность мок-прогона |
+| `PREFLIGHT_RUN_SECONDS` | `75` | Длительность прогона (мок QA и проигрывание записей SecGate/QA) |
 | `PREFLIGHT_DB_FILE` | `apps/api/data/db.json` | JSON-база (в `.gitignore`) |
-| `SECURITY_PROVIDER` | `mock` | `mock` или `http` |
+| `SECURITY_PROVIDER` | `auto` | `auto` (= `secgate`), `secgate`, `mock` (старый мок, только для отладки) или `http` (см. «SecGate») |
+| `SECGATE_URL` | — | Адрес HTTP-сервиса SecGate (`http://127.0.0.1:8790`) — живая проверка для известного кода |
+| `SECGATE_TIMEOUT_SEC` | `180` | Предел живой проверки SecGate, после него — фолбэк на запись |
 | `QA_PROVIDER` | `auto` | `auto`, `mock`, `preflight-qa` или `http` (см. «QA-сервис Диаса») |
 | `QA_DIR` | `<корень репо>/QA` | Каталог QA-сервиса Диаса |
 | `QA_RUN` | самый свежий в `QA_DIR/runs/` с `report.json` | Какой прогон импортировать |
@@ -57,12 +59,15 @@ src/
   index.ts                  запуск: загрузка/сид базы, возобновление прогонов, сервер
   app.ts                    маршруты Hono, CORS (только localhost), логгер, ошибки → { error }
   store.ts                  хранилище в памяти + data/db.json
-  seed.ts                   сидовые заявки SUB-1001…1008, даты относительно «сейчас» (SUB-1008 — реальный прогон QA)
+  seed.ts                   сидовые заявки SUB-1001…1008, даты относительно «сейчас» (ИБ — записи SecGate, SUB-1008 — реальный прогон QA)
   catalog/checks.ts         каталог 52 проверок, перенесён из docs/research/checks-catalog.md
   providers/
     types.ts                SecurityScanProvider, QaTestProvider: точка замены моков
     index.ts                выбор реализации по env
-    mock/                   моки, которые «живут» по времени (plan.ts), и профили находок (profiles.ts)
+    secgate/                SecGate: source.ts (формат и 17 правил), mapping.ts (ScanResult → контракт), select.ts (запись
+                            для заявки), playback.ts (проигрывание), live.ts (POST /scan, GET /scan/:id),
+                            recordings/*.json (реальные ответы), samples/clean-h5 (чистый H5-пример)
+    mock/                   мок QA (plan.ts, profiles.ts); мок ИБ остался только для SECURITY_PROVIDER=mock
     preflightQa/            QA-сервис Диаса: source.ts (чтение прогона), mapping.ts (report.json → контракт),
                             playback.ts (проигрывание по времени), live.ts (живой режим), media.ts (/api/qa-media)
     http/                   заготовка клиентов к реальным сервисам
@@ -81,14 +86,13 @@ src/
 
 Пропущенная critical-проверка (если причина не в незаявленном разрешении) или сервис в состоянии `error` не дают вердикт выше `ready_with_warnings`.
 
-**Профили моков** выбираются детерминированно (`providers/mock/profiles.ts`):
+**Профили мока QA** выбираются детерминированно (`providers/mock/profiles.ts`, берутся только проверки QA-0xx):
 
-- «Coffee Go», первая подача 1.0.3 или 1.0.4 — полный набор: 3 critical (IDOR, ПДн в журнале, ключ в бандле), 3 high, 3 medium, 2 low. Доказательства лежат по путям `/evidence/coffee-go/...` из `docs/research/evidence-contract.md`.
-- Повторная подача после доработки или changelog со словом «исправ…» — остаются только medium и low, вердикт «Можно публиковать с замечаниями».
-- Остальные сидовые приложения — свои профили.
-- Незнакомое приложение — умеренный набор, выбранный по хэшу имени и версии.
+- «Coffee Go», первая подача 1.0.3 или 1.0.4 — полный набор багов QA. Доказательства лежат по путям `/evidence/coffee-go/...` из `docs/research/evidence-contract.md`.
+- Повторная подача после доработки или changelog со словом «исправ…» — остаются только medium и low.
+- Остальные сидовые приложения — свои профили; незнакомое приложение — умеренный набор по хэшу имени и версии.
 
-**ИБ ждёт QA.** Изоляция клиентов (SEC-012…014) и SEC-016 запускаются после того, как агент «Новичок» создал заказ клиента A. На живом экране в это время видно «Безопасность ждёт агентов…».
+Проверки ИБ SEC-0xx из профилей используются только старым моком ИБ (`SECURITY_PROVIDER=mock`), в сиде и по умолчанию их нет.
 
 ## Как подключить реальный сервис ИБ или QA
 
@@ -110,7 +114,7 @@ QA-агент Диаса проходит сценарии в симулятор
 
 - `auto` — заявки, у которых `mpaasAppId` или `h5Url` содержит цель прогона (из `report.target` → `bcc-hackathon-starter`, без учёта регистра), идут через `preflight-qa`; остальные — через мок. Если `QA_DIR` недоступен — всё через мок.
 - `preflight-qa` — все заявки получают импорт прогона `QA_RUN` (удобно для демо любого приложения).
-- `mock` — только мок, как раньше. ИБ в любом случае остаётся моком.
+- `mock` — только мок, как раньше. ИБ от выбора QA не зависит (см. «SecGate»).
 
 ```bash
 npm run dev -w apps/api                                         # auto, прогон — самый свежий в ../QA/runs
@@ -120,7 +124,7 @@ QA_DIR=/path/to/QA npm run dev -w apps/api
 
 **Режим «импорт»** (по умолчанию, без VPN). Готовый прогон «проигрывается» за `PREFLIGHT_RUN_SECONDS`: проверки раскрываются по очереди пропорционально реальным длительностям, находка появляется, когда завершается первая проваленная проверка, `currentActivity` — «Сценарий bill-05 · iOS: Счёт уже оплачен…». В карточке проверки остаётся реальная длительность из QA.
 
-**Сид.** `SUB-1008` «BCC Hackathon Starter» (mPaaS `bcc-hackathon-starter`, «Организаторы хакатона BCC», 1.0.0, iOS и Android, разрешения payment/auth/share/geo) — на ревью, прогон №1 завершён с реальными данными QA Диаса (время прогона — из `report.generatedAt`) и мок-ИБ без находок. Вердикт — `blocked`. Если `QA_DIR` недоступен, сид пропускает SUB-1008 и пишет предупреждение в лог.
+**Сид.** `SUB-1008` «BCC Hackathon Starter» (mPaaS `bcc-hackathon-starter`, «Организаторы хакатона BCC», 1.0.0, iOS и Android, разрешения payment/auth/share/geo) — на ревью, прогон №1 завершён с реальными данными QA Диаса (время прогона — из `report.generatedAt`) и записью SecGate `hackathon-starter` (9 high, 1 low). Вердикт — `blocked` (критичные баги QA). Если `QA_DIR` недоступен, сид пропускает SUB-1008 и пишет предупреждение в лог.
 
 **Режим «живой»** (`QA_LIVE=1`, заготовка, в тестах не запускается). Запускает `node harness/gemma-run.mjs <runId> --priority critical --profile ios` в `QA_DIR` через `child_process` (в новый каталог `runs/preflight-<время>/` с копией `scenarios.json`, готовые прогоны не трогаются), последняя строка вывода агента идёт в `currentActivity`. Требования: macOS, `/Applications/BCCGalaxy.app`, `QA_DIR/.env` с доступом к AI-шлюзу банка (VPN), утилита `pi`. Если что-то недоступно или процесс упал — сервис QA на 3 с в состоянии `error` с понятным `currentActivity` («Живой прогон QA недоступен: … Переключаемся на импорт прогона …»), затем фолбэк на импорт. Агент gemma пишет только вердикты модели, поэтому находки и доказательства после живого прогона пока тоже из импорта.
 
@@ -148,3 +152,65 @@ QA_DIR=/path/to/QA npm run dev -w apps/api
 4. Где брать сценарии партнёра для живого режима: наши «сценарии словами» → его `prompts/qa-run.txt` / `scenarios.json`? Нужен вход API или CLI с `runId` и путём к пакету mPaaS.
 5. Живой режим: какой процесс считать «готовым прогоном» — `run-qa.sh` (Claude) с `report.json` или `gemma-run.mjs`, который пишет только вердикты модели? Нужен ли сигнал прогресса (например, `runs/<id>/status.json`) для живого экрана.
 6. `codeLocation`: можно ли отдавать файл и строку отдельными полями, а не текстом в `cause`?
+
+## SecGate (`secgate/`, провайдер ИБ `secgate`), issue #18
+
+SecGate — шлюз безопасности мини-аппов: инвентаризация пакета и 17 детерминированных правил площадки (`secgate/scanner/src/rules.ts`), в полном режиме — ещё агенты DeepSeek/Claude. Провайдер `secgate` превращает его ответ `ScanResult` в проверки и находки ИБ Preflight. Мок ИБ в сиде и в новых прогонах не используется (QA — по-прежнему мок и `preflight-qa`).
+
+**Как включить.** Ничего делать не нужно: `SECURITY_PROVIDER=auto` (по умолчанию) = `secgate`.
+
+- **Живой режим** — задан `SECGATE_URL` и сервис отвечает на `/health`. Для заявок с известным кодом — H5-ссылка на демо Coffee Go (`apps/demo-miniapp` на `:5180` или его демо-домен `coffee-go.demo.bcc.kz`) — Preflight отправляет `POST /scan` с локальными путями (`client_path` = `apps/demo-miniapp/public`, `server_path` = временный каталог с копией `server.mjs`), опрашивает `GET /scan/:id` раз в секунду (`currentActivity` — этап SecGate) и маппит ответ. mPaaS `bcc-hackathon-starter` и прочие заявки — только записи. Ошибка (сервис не отвечает, проверка упала, дольше `SECGATE_TIMEOUT_SEC`) → строка ленты `warn` с причиной и фолбэк на запись.
+- **Проигрывание записи** (по умолчанию, без сервиса). Запись реального ответа SecGate проигрывается за `PREFLIGHT_RUN_SECONDS`: правила раскрываются по очереди, находка появляется, когда завершается её проверка. Длительность проверок условная (в SecGate правила работают миллисекунды).
+
+```bash
+cd secgate/scanner && SCANNER_PORT=8790 node --import tsx src/server.ts     # npm-скрипты с --use-env-proxy падают на Node 24.3
+SECGATE_URL=http://127.0.0.1:8790 npm run dev -w apps/api
+```
+
+**Записи** (`src/providers/secgate/recordings/`, реальные ответы SecGate в режиме rules-only):
+
+| Запись | Что сканировалось | Находки |
+|---|---|---|
+| `coffee-go.json` | Coffee Go 1.0.3 (`apps/demo-miniapp`) | 1 critical (MA-SEC-001 ключ в `main.js`), 1 high (MA-NET-002 трекер), 1 low (MA-PII-001) |
+| `hackathon-starter.json` | BCC Hackathon Starter 1.0.0 | 9 high (HTTP и незаявленные домены), 1 low |
+| `zerno-1.2.0.json` | тестовый стенд SecGate «Зерно» 1.2.0 | 4 critical, 7 high, 3 medium, 2 low |
+| `zerno-1.3.0.json` | «Зерно» 1.3.0 | 3 critical, 6 high, 3 medium, 1 low (в сиде не используется) |
+| `clean-h5.json` | `samples/clean-h5` — чистый H5-пример (только задекларированный HTTPS-домен, без секретов и ПДн в журнале), просканирован SecGate по-настоящему | нет |
+
+**Какая запись у какой заявки** (`select.ts`, по порядку):
+
+1. `mpaasAppId`/`h5Url` содержит `bcc-hackathon-starter` → `hackathon-starter`.
+2. H5 демо Coffee Go → живая проверка (если `SECGATE_URL`), иначе `coffee-go`; после доработки — `clean-h5`.
+3. Повторная подача или changelog со словом «исправ…» → `clean-h5` (единственный реальный чистый скан; имитирует исправленную сборку).
+4. Сидовые приложения — по таблице ниже.
+5. Незнакомое приложение: H5 → `coffee-go`, mPaaS → `hackathon-starter`.
+
+| Заявка сида | Запись SecGate | ИБ: critical / high / medium / low | Вердикт прогона |
+|---|---|---|---|
+| SUB-1001 Coffee Go (прогоны №6 и №7) | `coffee-go` | 1 / 1 / 0 / 1 | blocked |
+| SUB-1002 Coffee Go Бизнес-ланч | `coffee-go` | 1 / 1 / 0 / 1 | blocked (на доработке) |
+| SUB-1003 Coffee Go Подписка | `hackathon-starter`, подмножество F-001 (MA-NET-001 HTTP) | 0 / 1 / 0 / 0 | ready_with_warnings, опубликована с принятым риском по этой находке |
+| SUB-1004 Kino.kz Билеты | `hackathon-starter`, подмножество F-005 (MA-NET-002) | 0 / 1 / 0 / 0 | ready_with_warnings — одобрение с принятием риска |
+| SUB-1005 TaxiGo | `clean-h5` | 0 / 0 / 0 / 0 | ready |
+| SUB-1006 Аптека Плюс (живой прогон при старте) | `hackathon-starter`, подмножество F-001, F-003, F-010 | 0 / 2 / 0 / 1 | ready_with_warnings |
+| SUB-1007 QuickLoan | `zerno-1.2.0` | 4 / 7 / 3 / 2 | blocked (отклонена) |
+| SUB-1008 BCC Hackathon Starter | `hackathon-starter` | 0 / 9 / 0 / 1 | blocked (из-за QA) |
+
+**Вымышленные приложения сида** (Бизнес-ланч, Подписка, Kino.kz, Аптека Плюс, QuickLoan) своего кода не имеют и переиспользуют записи реальных сканов других приложений: пути файлов в находках — из сканированного приложения. Это написано во внутренней заметке каждой находки («Демо: для … показана запись реального скана SecGate … приложения …»), а в ленте прогона видно, какая запись проигрывается.
+
+### Маппинг `ScanResult` → `packages/shared`
+
+| SecGate | Preflight |
+|---|---|
+| правило без находок (17 правил + правила агентских находок) | `CheckResult` `passed`: `id` = `rule_id`, `title` = название правила |
+| каждая находка правила | свой `CheckResult` `failed`: `id` = `rule_id` (при нескольких — `rule_id-1`, `-2`…), `findingId` |
+| `category` правила | категория проверки: secrets «Секреты и ключи», privacy «Персональные данные и сеть», auth «Аутентификация и личность клиента», injection «Инъекции и выполнение кода», business_logic «Деньги и бизнес-логика», platform «Мосты платформы», config «Конфигурация сервера», supply_chain «Зависимости» |
+| `severity` | 1:1, `info` → `low` |
+| `title` / `impact` / `fix` | `title` / `impact` / `recommendation`; `description` — «<title>. Где: <file>:<line> (код мини-приложения / серверный код партнёра).» |
+| `file`, `line`, `evidence` | `codeLocation` и одно доказательство `kind: 'code'` со сниппетом |
+| `rule_id` | `guidelineRef` «SecGate MA-SEC-001» |
+| `confidence`, `source`, `confirmed_by`, `verdict`, `verifier_note` | `internalNote` (только для банка, вырезается для партнёра) |
+| — | `platforms` = iOS и Android (код мини-аппа общий), `id` находки = `<RUN>-<checkId>` |
+| `risk_score`, `verdict_hint`, `inventory` | строки ленты; вердикт прогона считает Preflight (`verdict.ts`) |
+
+Секреты в сниппетах для партнёра маскируются до префикса (`services/submissions.ts`): `cg_live_DE…***`, `zk_live_7f…***`, `JWT_SECRET = … || 'zern…***'`.
