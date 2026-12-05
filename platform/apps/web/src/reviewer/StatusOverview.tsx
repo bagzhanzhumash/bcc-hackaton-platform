@@ -4,16 +4,16 @@ import { SeverityCounts } from './ui';
 import { serviceStats } from './helpers';
 import { TileStrip, tileRows } from './CheckTiles';
 
-type StepState = 'done' | 'current' | 'todo' | 'warn' | 'error';
+export type StepState = 'done' | 'current' | 'todo' | 'warn' | 'error';
 
-interface Step { key: string; title: string; note: string; state: StepState }
+export interface Step { key: string; title: string; note: string; state: StepState }
 
 function lastAt(s: Submission, ...statuses: SubmissionStatus[]): string | undefined {
   const ev = [...s.history].reverse().find((e) => statuses.includes(e.status));
   return ev?.at;
 }
 
-function steps(s: Submission, run?: CheckRun): Step[] {
+export function trackSteps(s: Submission, run?: CheckRun): Step[] {
   const st = s.status;
   const at = (...x: SubmissionStatus[]) => { const v = lastAt(s, ...x); return v ? formatDate(v) : ''; };
   const submittedAt = s.history.find((e) => e.status === 'auto_check')?.at;
@@ -56,7 +56,7 @@ function steps(s: Submission, run?: CheckRun): Step[] {
 
 /** Путь заявки от подачи до публикации: где она сейчас и когда прошла каждый этап. */
 export function StatusTrack({ submission, run }: { submission: Submission; run?: CheckRun }) {
-  const list = steps(submission, run);
+  const list = trackSteps(submission, run);
   return (
     <ol className="rv-track" aria-label="Путь заявки" data-pw="status-track">
       {list.map((st) => (

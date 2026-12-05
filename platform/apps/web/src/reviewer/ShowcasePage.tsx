@@ -9,6 +9,7 @@ import { plural, IconShield, IconChecklist } from '../components';
 import { reviewerData } from './data';
 import { serviceStats, sortFindings } from './helpers';
 import { TileStrip, tileRows } from './CheckTiles';
+import { trackSteps } from './StatusOverview';
 import './slide.css';
 import './showcase.css';
 
@@ -55,7 +56,7 @@ function ServicePanel({ run, service }: { run: CheckRun; service: ServiceKind })
   const counted = stats.total - stats.skipped;
   const rows = tileRows(run, service);
   const checks = rows.flatMap((r) => r.checks);
-  const top = sortFindings(stats.findings).slice(0, 3);
+  const top = sortFindings(stats.findings).slice(0, 2);
   return (
     <section className={`sc-svc sc-svc--${v.tone}`} data-pw={`showcase-${service}`}>
       <header className="sc-svc__head">
@@ -64,7 +65,7 @@ function ServicePanel({ run, service }: { run: CheckRun; service: ServiceKind })
         <span className={`sc-svc__verdict sc-svc__verdict--${v.tone}`}>{v.text}</span>
       </header>
       <p className="sc-svc__score"><b>{stats.passed}</b> из {counted} {plural(counted, ['проверки', 'проверок', 'проверок'])} пройдено</p>
-      <TileStrip checks={checks} size={checks.length > 70 ? 'sm' : 'lg'} />
+      <TileStrip checks={checks} size={checks.length > 60 ? 'sm' : 'lg'} />
       {top.length ? (
         <ul className="sc-svc__finds">
           {top.map((f) => (
@@ -77,9 +78,77 @@ function ServicePanel({ run, service }: { run: CheckRun; service: ServiceKind })
       ) : (
         <div className="sc-svc__clean">
           <p>Все проверки пройдены</p>
-          <ul>{rows.slice(0, 8).map((r) => <li key={r.category}>{r.category}</li>)}</ul>
+          <ul>{rows.slice(0, 4).map((r) => <li key={r.category}>{r.category}</li>)}</ul>
         </div>
       )}
+    </section>
+  );
+}
+
+/** Короткая дата для слайда: «4 дек., 23:09» без года. */
+function short(note: string) {
+  return note.replace(/\s\d{4}\sг\.,?/, ',').replace(/,,/, ',');
+}
+
+function Timeline({ detail }: { detail: SubmissionDetail }) {
+  const TITLE: Record<string, string> = { 'Автопроверка ИБ и QA': 'Автопроверка', 'Публикация в супераппе': 'Публикация' };
+  const list = trackSteps(detail.submission, detail.currentRun).map((st) => ({
+    ...st,
+    title: TITLE[st.title] ?? st.title,
+    note: st.state === 'todo' ? '' : st.note.replace(/^прогон №\d+,\s*/, '').replace(/^повторная подача,\s*/, ''),
+  }));
+  return (
+    <ol className="sc-tl" aria-label="Путь заявки" data-pw="showcase-timeline">
+      {list.map((st) => (
+        <li key={st.key} className={`sc-tl__step sc-tl__step--${st.state}`}>
+          <span className="sc-tl__mark" aria-hidden />
+          <span className="sc-tl__title">{st.title}</span>
+          {st.note && <span className="sc-tl__note">{short(st.note)}</span>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Блок решения проверяющего: что можно сделать с заявкой и почему. */
+function Decision({ detail }: { detail: SubmissionDetail }) {
+  const s = detail.submission;
+  const c = detail.currentRun?.counts;
+  const d = s.decision;
+  if (s.status === 'approved' || s.status === 'published' || s.status === 'rejected' || s.status === 'changes_requested') {
+    const map = {
+      approved: { tone: 'ok', title: 'Заявка одобрена', text: d?.acceptedRisks.length ? `Принято рисков: ${d.acceptedRisks.length}, с обоснованием и сроком исправления.` : 'Партнёр может публиковать мини-приложение.' },
+      published: { tone: 'ok', title: 'Одобрена и опубликована', text: d?.acceptedRisks.length ? `Принято рисков: ${d.acceptedRisks.length}, с обоснованием и сроком исправления.` : 'Мини-приложение доступно клиентам супераппа.' },
+      changes_requested: { tone: 'warn', title: 'Вернули на доработку', text: 'Партнёр получил отчёт с доказательствами и подсказками, как исправить.' },
+      rejected: { tone: 'error', title: 'Отклонена окончательно', text: 'Партнёр получил причину и комментарий без технических деталей.' },
+    } as const;
+    const m = map[s.status];
+    return (
+      <section className={`sc-dec sc-dec--${m.tone}`} data-pw="showcase-decision">
+        <p className="sc-dec__label">Решение проверяющего</p>
+        <h2>{m.title}</h2>
+        <p className="sc-dec__text">{m.text}</p>
+        {d?.reviewer && <p className="sc-dec__who">{d.reviewer}</p>}
+      </section>
+    );
+  }
+  const blocked = !!c?.critical;
+  const risk = !blocked && !!c?.high;
+  return (
+    <section className={`sc-dec ${blocked ? 'sc-dec--error' : risk ? 'sc-dec--warn' : 'sc-dec--ok'}`} data-pw="showcase-decision">
+      <p className="sc-dec__label">Решение проверяющего</p>
+      <span className={`sc-btn ${blocked ? 'sc-btn--disabled' : 'sc-btn--primary'}`}>
+        {blocked ? 'Одобрение недоступно' : risk ? 'Одобрить с принятием риска' : 'Одобрить'}
+      </span>
+      <p className="sc-dec__text">
+        {blocked
+          ? `${c!.critical} ${plural(c!.critical, ['критичная находка', 'критичные находки', 'критичных находок'])} — одобрить нельзя`
+          : risk
+            ? `По каждой высокой находке — обоснование и срок исправления`
+            : 'Критичных и высоких находок нет'}
+      </p>
+      <span className="sc-btn sc-btn--dark">Вернуть на доработку</span>
+      <span className="sc-btn sc-btn--ghost">Отклонить окончательно</span>
     </section>
   );
 }
@@ -122,6 +191,9 @@ function Showcase({ detail, items }: { detail: SubmissionDetail; items: Submissi
           <span className={`sc-status sc-status--lg sc-status--${s.status}`}>{STATUS_LABEL[s.status]}</span>
         </header>
 
+        <Timeline detail={detail} />
+
+        <div className="sc-top">
         <section className={`sc-verdict sc-verdict--${run.verdict ?? 'ready'}`} aria-label="Вердикт платформы">
           <div className="sc-verdict__text">
             <p className="sc-verdict__label">Вердикт платформы</p>
@@ -137,6 +209,8 @@ function Showcase({ detail, items }: { detail: SubmissionDetail; items: Submissi
             ))}
           </ul>
         </section>
+        <Decision detail={detail} />
+        </div>
 
         <div className="sc-services">
           <ServicePanel run={run} service="security" />

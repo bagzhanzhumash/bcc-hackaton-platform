@@ -48,4 +48,9 @@ test('p3. обзор для презентации: 4 заявки с разны
   await expect(sc).toContainText('Не готово к публикации');
   await expect(page.getByTestId('showcase-security')).toContainText('Блокирует публикацию');
   await expect(page.getByTestId('showcase-qa')).toContainText('Нужно принять риск');
+  await expect(page.getByTestId('showcase-timeline')).toContainText('Ревью банка');
+  await expect(page.getByTestId('showcase-decision')).toContainText('Одобрение недоступно');
+
+  await page.goto('/reviewer/submissions/SUB-1003/showcase');
+  await expect(page.getByTestId('showcase-decision')).toContainText('Одобрена и опубликована');
 });
