@@ -1,0 +1,27 @@
+{
+  "name": "bcc-secgate-scanner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Движок шлюза безопасности мини-аппов: правила площадки + агенты DeepSeek + оркестратор Claude",
+  "scripts": {
+    "scan": "node --use-system-ca --use-env-proxy --import tsx src/cli.ts",
+    "demo": "node --use-system-ca --use-env-proxy --import tsx src/cli.ts --target ../testbed/zerno-coffee --submission ../testbed/zerno-coffee.submission.json --truth ../testbed/zerno-coffee.ground-truth.json",
+    "demo:rules": "node --use-system-ca --use-env-proxy --import tsx src/cli.ts --target ../testbed/zerno-coffee --submission ../testbed/zerno-coffee.submission.json --truth ../testbed/zerno-coffee.ground-truth.json --no-llm",
+    "serve": "node --use-system-ca --use-env-proxy --import tsx src/server.ts",
+    "check": "node --use-system-ca --use-env-proxy --import tsx src/check.ts",
+    "start": "node --use-system-ca --use-env-proxy --import tsx src/platform/main.ts",
+    "op": "node --import tsx src/platform/op.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@electric-sql/pglite": "0.3.16",
+    "fflate": "^0.8.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

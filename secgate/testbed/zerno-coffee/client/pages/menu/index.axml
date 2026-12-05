@@ -1,0 +1,24 @@
+<page-layout title="Зерно" hasBackground="{{true}}" rounded="{{true}}" actionsIsland="{{true}}">
+  <block slot-scope="layoutProps">
+    <flex direction="column" gap="12px" width="100%" wrap="{{false}}">
+      <title size="paragraph" title="{{greeting}}" caption="Меню кофейни" />
+      <card size="s" height="auto">
+        <cell-action
+          a:for="{{menu}}"
+          a:key="id"
+          title="{{item.title}}"
+          rightValue="{{item.price}}"
+          rightCurrency="₸"
+          data-id="{{item.id}}"
+          onTap="onAdd"
+        />
+      </card>
+      <cell-action title="Есть промокод?" onTap="onOpenPromo" />
+    </flex>
+  </block>
+  <view slot="actions">
+    <button-accent size="600" fill="{{true}}" disabled="{{!count}}" onTap="onOpenCart">
+      Корзина · {{count}}
+    </button-accent>
+  </view>
+</page-layout>

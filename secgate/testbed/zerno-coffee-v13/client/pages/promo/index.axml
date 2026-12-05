@@ -1,0 +1,13 @@
+<page-layout title="Промокод" hasBackground="{{true}}" rounded="{{true}}" actionsIsland="{{true}}">
+  <block slot-scope="layoutProps">
+    <flex direction="column" gap="12px" width="100%" wrap="{{false}}">
+      <card size="s">
+        <input label="Промокод" value="{{code}}" onInput="onCode" />
+      </card>
+      <alert a:if="{{error}}" variant="error" title="{{error}}" />
+    </flex>
+  </block>
+  <view slot="actions">
+    <button-accent size="600" fill="{{true}}" disabled="{{!code}}" onTap="onApply">Применить</button-accent>
+  </view>
+</page-layout>

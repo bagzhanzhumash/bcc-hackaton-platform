@@ -1,0 +1,10 @@
+{
+  "application_id": "APP-0042-R1",
+  "partner": "ТОО «Зерно Кофе»",
+  "app_id": "kz.zerno.coffee",
+  "app_name": "Зерно",
+  "version": "1.3.0",
+  "declared_domains": ["api.zerno-coffee.kz", "cdn.zerno-coffee.kz"],
+  "declared_bridges": ["identity", "payment"],
+  "contact": "security@zerno-coffee.example"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "zerno-coffee-miniapp",
+  "version": "1.2.0",
+  "private": true,
+  "dependencies": {
+    "@bcc/bcc-design-miniapp": "file:libs/bcc-design-miniapp-2.4.0.tgz",
+    "dayjs": "^1.11.13",
+    "lodash": "4.17.15"
+  }
+}

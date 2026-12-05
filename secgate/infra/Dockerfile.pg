@@ -1,0 +1,7 @@
+# Postgres 15 + pgvector из локального образа postgres:15 (сервер не может тянуть образы из реестра).
+FROM postgres:15
+ARG http_proxy
+ARG https_proxy
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends postgresql-15-pgvector \
+ && rm -rf /var/lib/apt/lists/*
