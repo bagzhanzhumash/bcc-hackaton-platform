@@ -1,0 +1,35 @@
+// Только раскладка; цвета — токенами дизайн-системы.
+.muted { color: var(--b-color-text-neutral-strong-700); }
+.danger { color: var(--b-color-text-error-strong-500); }
+.state { padding: 24px 0; }
+.head { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
+.head__tags { display: flex; margin-top: 4px; }
+.block { display: flex; flex-direction: column; gap: 8px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.tl { display: flex; flex-direction: column; }
+.tl__step { position: relative; display: flex; gap: 12px; padding-bottom: 14px; }
+.tl__step:last-child { padding-bottom: 0; }
+.tl__step::before {
+  content: ''; position: absolute; left: 7px; top: 18px; bottom: 0; width: 2px;
+  background: var(--b-color-stroke-neutral-strong-100);
+}
+.tl__step:last-child::before { display: none; }
+.tl__mark {
+  width: 16px; height: 16px; border-radius: 8px; flex-shrink: 0; margin-top: 2px; box-sizing: border-box;
+  border: 2px solid var(--b-color-object-bg-neutral-weak-400); background: var(--b-color-object-bg-neutral-weak-0);
+}
+.tl__text { display: flex; flex-direction: column; gap: 2px; }
+.tl__step--done .tl__mark { background: var(--b-color-object-bg-success-strong-500); border-color: var(--b-color-object-bg-success-strong-500); }
+.tl__step--done::before { background: var(--b-color-object-bg-success-strong-500); }
+.tl__step--current .tl__mark { background: var(--b-color-object-bg-process-strong-500); border-color: var(--b-color-object-bg-process-strong-500); }
+.tl__step--warn .tl__mark { background: var(--b-color-object-bg-warning-strong-500); border-color: var(--b-color-object-bg-warning-strong-500); }
+.tl__step--error .tl__mark { background: var(--b-color-object-bg-error-strong-500); border-color: var(--b-color-object-bg-error-strong-500); }
+
+.svc { display: flex; flex-direction: column; gap: 10px; }
+.svc__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.find {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-top: 10px;
+  border-top: 1px solid var(--b-color-stroke-neutral-strong-100);
+}
+.actions { display: flex; flex-direction: column; gap: 8px; }

@@ -1,0 +1,46 @@
+<page-layout hasBackground="{{true}}" rounded="{{true}}" padding="12px 16px 16px 16px" title="Preflight">
+  <block slot-scope="layoutProps">
+    <flex direction="column" gap="16px" width="100%" wrap="{{false}}" style="padding-bottom: 24px;">
+      <view class="intro">
+        <typography type="heading" size="4" weight="semibold">Заявки партнёров</typography>
+        <typography type="text" size="14" className="muted">Мини-аппы после автопроверки ИБ (SecGate) и QA. Решение за проверяющим банка.</typography>
+      </view>
+
+      <view class="summary">
+        <view class="summary__cell">
+          <typography type="heading" size="3" weight="semibold">{{stats.review}}</typography>
+          <typography type="caption" size="12" className="muted">ждут решения</typography>
+        </view>
+        <view class="summary__cell">
+          <typography type="heading" size="3" weight="semibold" className="danger">{{stats.blocked}}</typography>
+          <typography type="caption" size="12" className="muted">с блокерами</typography>
+        </view>
+        <view class="summary__cell">
+          <typography type="heading" size="3" weight="semibold">{{stats.total}}</typography>
+          <typography type="caption" size="12" className="muted">всего заявок</typography>
+        </view>
+      </view>
+
+      <!-- обход: title и card внутри <view a:for> дают белый экран на телефоне — повторяем <block>, внутри обычный view -->
+      <block a:for="{{groups}}" a:for-item="group" a:key="key">
+      <view class="group">
+        <title size="subtitle" title="{{group.title}}" />
+        <card size="s" height="auto">
+          <view a:for="{{group.items}}" a:key="id" class="row" data-id="{{item.id}}" onTap="onOpen">
+            <view class="row__icon">{{item.initials}}</view>
+            <view class="row__body">
+              <typography type="text" size="16" weight="medium">{{item.appName}}</typography>
+              <view class="row__tags">
+                <tag size="400" status="{{item.status.tag}}">{{item.status.text}}</tag>
+                <tag a:for="{{item.counts}}" a:for-item="c" a:key="key" size="400" status="{{c.tag}}" variant="{{c.variant}}">{{c.text}}</tag>
+              </view>
+            </view>
+            <typography type="caption" size="12" className="muted">{{item.meta}}</typography>
+          </view>
+        </card>
+      </view>
+      </block>
+    </flex>
+  </block>
+</page-layout>
+<snackbar />
