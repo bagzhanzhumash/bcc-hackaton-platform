@@ -92,7 +92,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const user = USER[role];
 
   // Слайд для презентации — полноэкранный, без каркаса.
-  if (/\/slide\//.test(pathname)) return <>{children}</>;
+  if (/\/(slide\/|showcase$)/.test(pathname)) return <>{children}</>;
 
   return (
     <SnackbarProvider>

@@ -37,3 +37,15 @@ test('p2. слайд ИБ и QA: вердикт крупно, клетки пр�
   await expect(qa).toContainText('без ошибок');
   await expect(qa.locator('.sl-shot img')).toBeVisible();
 });
+
+test('p3. обзор для презентации: 4 заявки с разными статусами, вердикт, ИБ и QA', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/reviewer/submissions/SUB-1001/showcase');
+  const sc = page.getByTestId('showcase');
+  await expect(sc.locator('.sc-item')).toHaveCount(4);
+  const statuses = await sc.locator('.sc-item .sc-status').allInnerTexts();
+  expect(new Set(statuses).size).toBe(4);
+  await expect(sc).toContainText('Не готово к публикации');
+  await expect(page.getByTestId('showcase-security')).toContainText('Блокирует публикацию');
+  await expect(page.getByTestId('showcase-qa')).toContainText('Нужно принять риск');
+});

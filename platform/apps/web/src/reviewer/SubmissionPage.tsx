@@ -121,7 +121,8 @@ export default function SubmissionPage() {
         titleAddon={<><StatusTag status={s.status} size="md" /><OfflineBadge /></>}
         actions={run && run.state === 'done' ? (
           <div className="rv-slide-actions" data-pw="slide-actions">
-            <span className="rv-slide-actions__label">Слайд для презентации</span>
+            <span className="rv-slide-actions__label">Для презентации</span>
+            <Button size="s" view="neutralFilledSecondary" onClick={() => window.open(`/reviewer/submissions/${s.id}/showcase`, '_blank')}>Обзор</Button>
             <Button size="s" view="neutralFilledSecondary" onClick={() => window.open(`/reviewer/submissions/${s.id}/slide/security`, '_blank')}>ИБ</Button>
             <Button size="s" view="neutralFilledSecondary" onClick={() => window.open(`/reviewer/submissions/${s.id}/slide/qa`, '_blank')}>QA</Button>
           </div>

@@ -121,6 +121,12 @@ test('слайды ИБ и QA для презентации (1920×1080)', async
   test.skip(test.info().project.name === 'v2', 'слайды есть только в v1');
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, baseURL: test.info().project.use.baseURL });
   const out = process.env.PREFLIGHT_SCREENSHOTS_DIR ?? 'docs/screenshots/presentation';
+  for (const id of ['SUB-1001', 'SUB-1008']) {
+    await page.goto(`/reviewer/submissions/${id}/showcase`);
+    await expect(page.getByTestId('showcase')).toBeVisible();
+    await settle(page);
+    await page.screenshot({ path: `${out}/overview-${id === 'SUB-1001' ? 'coffee-go' : 'hackathon-starter'}.png` });
+  }
   for (const [id, svc, name] of [
     ['SUB-1001', 'security', 'slide-security-coffee-go'],
     ['SUB-1001', 'qa', 'slide-qa-coffee-go'],
