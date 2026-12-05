@@ -1,6 +1,7 @@
 import BccPage from '@bcc/bcc-design-miniapp/src/core/plugins/pageWrapper';
+import snackbar from '@bcc/bcc-design-miniapp/src/base/snackbar/global';
 import { SUBMISSIONS } from '@shared/preflight/data';
-import { getStatus } from '@shared/preflight/state';
+import { getStatus, resetDecisions } from '@shared/preflight/state';
 import { queueGroups } from '@shared/preflight/view';
 
 // Очередь проверяющего: заявки сгруппированы по тому, что с ними делать. Данные встроены в пакет.
@@ -17,6 +18,10 @@ BccPage({
 
   // onShow: решение на карточке заявки меняет её статус — очередь перечитывает его при возврате.
   onShow() {
+    this.load();
+  },
+
+  load() {
     const list = SUBMISSIONS.map((s) => ({ ...s, status: getStatus(s.id, s.status) }));
     const groups = queueGroups(list).map((g) => ({
       ...g,
@@ -30,6 +35,12 @@ BccPage({
         total: list.length,
       },
     });
+  },
+
+  onReset() {
+    resetDecisions();
+    this.load();
+    snackbar.showSuccess('Демо сброшено: решения вернулись к исходным');
   },
 
   onOpen(e: { currentTarget: { dataset: { id: string } } }) {

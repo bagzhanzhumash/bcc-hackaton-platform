@@ -7,6 +7,7 @@
     "typography": "@bcc/bcc-design-miniapp/src/base/typography/index",
     "tag": "@bcc/bcc-design-miniapp/src/base/tag/standart/index",
     "cell-action": "@bcc/bcc-design-miniapp/src/base/cell/cell-action/index",
+    "button-neutral": "@bcc/bcc-design-miniapp/src/base/button-2-0/variants/neutral/index",
     "snackbar": "@bcc/bcc-design-miniapp/src/base/snackbar/index"
   }
 }

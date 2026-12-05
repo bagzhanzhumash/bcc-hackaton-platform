@@ -40,6 +40,8 @@
         </card>
       </view>
       </block>
+
+      <button-neutral size="350" fill="{{true}}" onTap="onReset">Сбросить демо</button-neutral>
     </flex>
   </block>
 </page-layout>

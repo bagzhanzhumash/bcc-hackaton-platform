@@ -1,4 +1,5 @@
 import BccPage from '@bcc/bcc-design-miniapp/src/core/plugins/pageWrapper';
+import snackbar from '@bcc/bcc-design-miniapp/src/base/snackbar/global';
 import { SUBMISSIONS } from '@shared/preflight/data';
 import { getStatus, setStatus } from '@shared/preflight/state';
 import type { PfSubmission, Status } from '@shared/preflight/types';
@@ -55,7 +56,7 @@ BccPage({
       qa: run ? serviceView(run.qa, 'QA', 'QA Preflight: сценарии на iOS и Android') : null,
       decided: DECIDED[s.status] || null,
       blockReason: crit ? `${crit} ${plural(crit, ['критичная находка', 'критичные находки', 'критичных находок'])} — одобрить нельзя` : '',
-      approveLabel: high ? 'Одобрить с принятием риска' : 'Одобрить',
+      approveLabel: crit ? 'Одобрение недоступно' : high ? 'Одобрить с принятием риска' : 'Одобрить',
     });
   },
 
@@ -64,7 +65,7 @@ BccPage({
     current = { ...current, status };
     setStatus(current.id, status);
     this.render();
-    this.$page.snackbar.showSuccess(message);
+    snackbar.showSuccess(message);
   },
 
   onApprove() {
