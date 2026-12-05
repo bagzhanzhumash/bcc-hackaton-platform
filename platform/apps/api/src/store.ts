@@ -12,7 +12,7 @@ import type { CheckRun, Submission } from '@preflight/shared';
  * Версия демо-сида. Увеличивайте при любом изменении seed.ts: база со старой версией
  * при старте пересоздаётся, чтобы на демо-машине не остались устаревшие данные.
  */
-export const SEED_VERSION = 3;
+export const SEED_VERSION = 4;
 
 export interface DbShape {
   schema: 1;

@@ -1,0 +1,92 @@
+<page-layout hasBackground="{{true}}" rounded="{{true}}" padding="12px 16px 16px 16px" title="Заявка">
+  <block slot-scope="layoutProps">
+    <view a:if="{{!sub}}" class="state">
+      <widget-empty type="nothing-found" title="Заявка не найдена" description="Вернитесь к очереди и выберите заявку." />
+    </view>
+
+    <flex a:else direction="column" gap="16px" width="100%" wrap="{{false}}" style="padding-bottom: 24px;">
+      <view class="head">
+        <typography type="heading" size="5" weight="semibold">{{sub.appName}} {{sub.version}}</typography>
+        <typography type="text" size="14" className="muted">{{sub.partner}}</typography>
+        <view class="head__tags"><tag size="500" status="{{status.tag}}">{{status.text}}</tag></view>
+      </view>
+
+      <!-- Путь заявки -->
+      <card size="s" height="auto">
+        <view class="tl">
+          <view a:for="{{steps}}" a:key="key" class="tl__step tl__step--{{item.state}}">
+            <view class="tl__mark" />
+            <view class="tl__text">
+              <typography type="text" size="14" weight="medium">{{item.title}}</typography>
+              <typography a:if="{{item.note}}" type="caption" size="12" className="muted">{{item.note}}</typography>
+            </view>
+          </view>
+        </view>
+      </card>
+
+      <!-- Вердикт платформы -->
+      <view a:if="{{verdict}}" class="block">
+        <notice type="{{verdict.notice}}" title="{{verdict.title}}" description="{{verdict.text}}" showClose="{{false}}" />
+        <view class="tags">
+          <tag a:for="{{counts}}" a:key="key" size="500" status="{{item.tag}}" variant="{{item.variant}}">{{item.text}}</tag>
+        </view>
+      </view>
+
+      <!-- Безопасность (SecGate) -->
+      <view a:if="{{sec}}" class="block">
+        <title size="subtitle" title="Безопасность" />
+        <card size="s" height="auto">
+          <view class="svc">
+            <view class="svc__top">
+              <typography type="caption" size="12" className="muted">{{sec.engine}}</typography>
+              <tag size="400" status="{{sec.verdict.tag}}">{{sec.verdict.text}}</tag>
+            </view>
+            <typography type="text" size="16" weight="medium">{{sec.score}}</typography>
+            <progressbar progress="{{sec.progress}}" noPadding="{{true}}" type="{{sec.verdict.tag === 'error' ? 'error' : sec.verdict.tag === 'warning' ? 'warning' : 'default'}}" />
+            <view a:for="{{sec.findings}}" a:key="id" class="find">
+              <tag size="400" status="{{item.sev.tag}}" variant="{{item.sev.variant}}">{{item.sev.text}}</tag>
+              <typography type="text" size="14" weight="medium">{{item.title}}</typography>
+              <typography a:if="{{item.where}}" type="caption" size="12" className="muted">{{item.ref}}, {{item.where}}</typography>
+              <typography type="caption" size="12" className="muted">Как исправить: {{item.fix}}</typography>
+            </view>
+            <typography a:if="{{sec.more}}" type="caption" size="12" className="muted">и ещё {{sec.more}} в консоли банка</typography>
+          </view>
+        </card>
+      </view>
+
+      <!-- QA -->
+      <view a:if="{{qa}}" class="block">
+        <title size="subtitle" title="QA" />
+        <card size="s" height="auto">
+          <view class="svc">
+            <view class="svc__top">
+              <typography type="caption" size="12" className="muted">{{qa.engine}}</typography>
+              <tag size="400" status="{{qa.verdict.tag}}">{{qa.verdict.text}}</tag>
+            </view>
+            <typography type="text" size="16" weight="medium">{{qa.score}}</typography>
+            <progressbar progress="{{qa.progress}}" noPadding="{{true}}" type="{{qa.verdict.tag === 'error' ? 'error' : qa.verdict.tag === 'warning' ? 'warning' : 'default'}}" />
+            <view a:for="{{qa.findings}}" a:key="id" class="find">
+              <tag size="400" status="{{item.sev.tag}}" variant="{{item.sev.variant}}">{{item.sev.text}}</tag>
+              <typography type="text" size="14" weight="medium">{{item.title}}</typography>
+              <typography type="caption" size="12" className="muted">{{item.impact}}</typography>
+            </view>
+            <typography a:if="{{qa.more}}" type="caption" size="12" className="muted">и ещё {{qa.more}} в консоли банка</typography>
+          </view>
+        </card>
+      </view>
+
+      <!-- Решение проверяющего -->
+      <view class="block">
+        <title size="subtitle" title="Решение проверяющего" />
+        <notice a:if="{{decided}}" type="{{decided.notice}}" title="{{decided.title}}" description="{{decided.text}}" showClose="{{false}}" />
+        <view a:else class="actions">
+          <typography a:if="{{blockReason}}" type="text" size="14" className="danger">{{blockReason}}</typography>
+          <button-accent size="500" fill="{{true}}" disabled="{{!!blockReason}}" onTap="onApprove">{{approveLabel}}</button-accent>
+          <button-neutral size="500" fill="{{true}}" onTap="onReturn">Вернуть на доработку</button-neutral>
+          <button-destructive size="500" fill="{{true}}" variant="tertiary" onTap="onReject">Отклонить окончательно</button-destructive>
+        </view>
+      </view>
+    </flex>
+  </block>
+</page-layout>
+<snackbar />

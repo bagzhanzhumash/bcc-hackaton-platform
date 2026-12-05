@@ -1,0 +1,13 @@
+{
+  "pages": [
+    "pages/queue/index",
+    "pages/submission/index"
+  ],
+  "window": {
+    "defaultTitle": "Preflight",
+    "transparentTitle": "always",
+    "titlePenetrate": "YES",
+    "pullRefresh": false,
+    "allowsBounceVertical": "NO"
+  }
+}

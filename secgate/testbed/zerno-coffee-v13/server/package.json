@@ -1,0 +1,14 @@
+{
+  "name": "zerno-coffee-api",
+  "version": "1.2.0",
+  "private": true,
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "jsonwebtoken": "8.5.1",
+    "pg": "^8.13.1"
+  }
+}

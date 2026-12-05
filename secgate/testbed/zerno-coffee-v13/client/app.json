@@ -1,0 +1,13 @@
+{
+  "pages": [
+    "pages/menu/index",
+    "pages/cart/index",
+    "pages/promo/index",
+    "pages/profile/index"
+  ],
+  "window": {
+    "defaultTitle": "Зерно",
+    "transparentTitle": "always",
+    "titlePenetrate": "YES"
+  }
+}

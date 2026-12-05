@@ -1,0 +1,35 @@
+{
+  "format": 2,
+  "compileOptions": {
+    "component2": true,
+    "typescript": true,
+    "less": true,
+    "transpile": true,
+    "resolveAlias": {
+      "@shared/*": "src/shared/*",
+      "@src/*": "src/*"
+    },
+    "globalObjectMode": "enable",
+    "enableNodeModuleBabelTransform": true,
+    "enableAppxNg": true
+  },
+  "developOptions": {
+    "hotReload": true,
+    "skipTranspile": false,
+    "sourcemap": false
+  },
+  "uploadExclude": [
+    ".claude",
+    "server",
+    "docs",
+    "README.md",
+    "scripts",
+    "CLAUDE.md",
+    ".npmrc",
+    "package-lock.json",
+    "tests",
+    "libs/*.tgz",
+    "AGENTS.md",
+    "BCC-hackathon-instrukciya-uchastnika.pdf"
+  ]
+}

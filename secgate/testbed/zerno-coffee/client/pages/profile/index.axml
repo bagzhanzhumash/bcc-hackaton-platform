@@ -1,0 +1,28 @@
+<page-layout title="Профиль" hasBackground="{{true}}" rounded="{{true}}" actionsIsland="{{true}}">
+  <block slot-scope="layoutProps">
+    <flex direction="column" gap="12px" width="100%" wrap="{{false}}">
+      <title size="paragraph" title="Вход по коду" caption="{{phone}}" a:if="{{step !== 'done'}}" />
+      <card size="s" a:if="{{step === 'code'}}">
+        <input label="Код из СМС" value="{{code}}" onInput="onCode" />
+      </card>
+      <view a:if="{{step === 'done'}}">
+        <title size="subtitle" title="Заказы" />
+        <card size="s" height="auto">
+          <cell-action
+            a:for="{{orders}}"
+            a:key="id"
+            title="Заказ № {{item.id}}"
+            description="{{ { text: item.status } }}"
+            rightValue="{{item.amount}}"
+            rightCurrency="₸"
+          />
+        </card>
+      </view>
+    </flex>
+  </block>
+  <view slot="actions">
+    <button-accent a:if="{{step === 'phone'}}" size="600" fill="{{true}}" onTap="onBccLogin">Войти через BCC</button-accent>
+    <button-accent a:if="{{step === 'phone'}}" size="600" fill="{{true}}" onTap="onSendCode">Получить код</button-accent>
+    <button-accent a:if="{{step === 'code'}}" size="600" fill="{{true}}" disabled="{{!code}}" onTap="onVerify">Войти</button-accent>
+  </view>
+</page-layout>
