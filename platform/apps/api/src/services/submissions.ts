@@ -91,8 +91,10 @@ export function getDetail(id: string): SubmissionDetail {
 
 // ───────────── Отчёт партнёру (санитизация) ─────────────
 
-const PREFIX_SECRET_RE = /\b(cg_live_|sk_live_|sk_test_|pk_live_|rk_live_|AKIA|ghp_|xox[bp]-)([A-Za-z0-9]{2})[A-Za-z0-9_\-]{4,}/g;
-const ASSIGN_SECRET_RE = /((?:api[_-]?key|secret|password|passwd|token)\s*[:=]\s*["'])([^"'…\s]{0,4})[^"'…\s]{4,}(["'])/gi;
+// Префиксные ключи: cg_live_ (Coffee Go), zk_live_ (SecGate: «Зерно»), sk_live_/sk_test_/pk_live_/rk_live_, AKIA, ghp_, xoxb-.
+const PREFIX_SECRET_RE = /\b([a-z]{2}_(?:live|test)_|AKIA|ghp_|xox[bp]-)([A-Za-z0-9]{2})[A-Za-z0-9_\-]{4,}/g;
+// Присваивание секрета: API_KEY = '…', PARTNER_API_SECRET = '…', JWT_SECRET = process.env.JWT_SECRET || '…'.
+const ASSIGN_SECRET_RE = /((?:api[_-]?key|secret|password|passwd|token)\w*\s*[:=]\s*(?:[^\n"'`]*?(?:\|\||\?\?)\s*)?["'`])([^"'`…\s]{0,4})[^"'`…\s]{4,}(["'`])/gi;
 
 /** Маскирует значения секретов до префикса: cg_live_DEMO… → cg_live_DE…*** */
 export function maskSecrets(text: string): string {

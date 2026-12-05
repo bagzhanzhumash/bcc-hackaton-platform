@@ -1,0 +1,356 @@
+{
+  "scan_id": "S-20261205-105600",
+  "status": "done",
+  "app_id": "bcc-hackathon-starter",
+  "version": "1.0.0",
+  "version_hash": "sha256:d91b5594cd621898f70d8268b44596d3be914eed0bbdd5e32fab01066c5a48db",
+  "engine": {
+    "orchestrator": "none",
+    "workers": "none",
+    "rules_version": "2026.12.05",
+    "mode": "rules-only"
+  },
+  "started_at": "2026-12-05T05:56:00.056Z",
+  "finished_at": "2026-12-05T05:56:00.086Z",
+  "risk_score": 100,
+  "verdict_hint": "rework",
+  "inventory": {
+    "files": 124,
+    "lines": 6222,
+    "pages": 19,
+    "page_list": [
+      "demo/home/index",
+      "demo/track/index",
+      "cases/t1-payments/pages/pay/index",
+      "cases/t1-payments/pages/bill/index",
+      "cases/t2-ai/pages/assistant/index",
+      "cases/t3-platform/pages/bridges/index",
+      "cases/t3-platform/pages/consent/index",
+      "tools/pages/index/index",
+      "tools/pages/examples/index",
+      "tools/pages/tool/index",
+      "tools/examples/states/index",
+      "tools/examples/pay-confirm/index",
+      "tools/examples/form/index",
+      "tools/examples/nearby/index",
+      "tools/examples/cart/index",
+      "tools/examples/basket/index",
+      "tools/examples/booking/index",
+      "tools/examples/loan/index",
+      "tools/examples/catalog/index"
+    ],
+    "size_kb": 266,
+    "domains": [
+      "bcc.kz",
+      "buildpipe.dev.mpaas.bcc.kz",
+      "edge.antdigital.com",
+      "g.alicdn.com",
+      "gw.alipayobjects.com",
+      "httpbin.org",
+      "ideservice.alipay.com",
+      "interactive-examples.mdn.mozilla.net",
+      "mop-developer.dev.mpaas.bcc.kz",
+      "mproxy.dev.mpaas.bcc.kz",
+      "my-team-ai.example.com",
+      "postman-echo.com",
+      "registry.npmjs.org",
+      "www.w3.org",
+      "your-api.example.com"
+    ],
+    "undeclared_domains": [
+      "bcc.kz",
+      "buildpipe.dev.mpaas.bcc.kz",
+      "edge.antdigital.com",
+      "g.alicdn.com",
+      "gw.alipayobjects.com",
+      "httpbin.org",
+      "ideservice.alipay.com",
+      "interactive-examples.mdn.mozilla.net",
+      "mop-developer.dev.mpaas.bcc.kz",
+      "mproxy.dev.mpaas.bcc.kz",
+      "my-team-ai.example.com",
+      "postman-echo.com",
+      "registry.npmjs.org",
+      "www.w3.org",
+      "your-api.example.com"
+    ],
+    "my_apis": [
+      "getStorageSync",
+      "getSystemInfoSync",
+      "loadFontFace",
+      "navigateBack",
+      "navigateTo",
+      "removeStorageSync",
+      "request",
+      "setStorageSync"
+    ],
+    "bridges": [
+      "actionsBridge",
+      "filesBridge",
+      "geoBridge",
+      "identityBridge",
+      "notificationsBridge",
+      "paymentBridge"
+    ],
+    "server_endpoints": 0,
+    "endpoints": [],
+    "endpoints_from": "client"
+  },
+  "findings": [
+    {
+      "id": "F-001",
+      "rule_id": "MA-NET-001",
+      "title": "Запрос по незашифрованному HTTP",
+      "severity": "high",
+      "category": "privacy",
+      "side": "client",
+      "file": "client/scripts/network-doctor.mjs",
+      "line": 31,
+      "evidence": "{ id: 'uuid', url: 'http://mproxy.dev.mpaas.bcc.kz/switch/uuid', what: 'Вход в IDE (выдача uuid)', internal: true },",
+      "impact": "Трафик читается и подменяется в любой сети по пути: Wi-Fi кофейни, провайдер, прокси.",
+      "fix": "Только HTTPS и только домены из заявки.",
+      "related": [],
+      "confidence": 0.95,
+      "confirmed_by": [
+        "rules"
+      ],
+      "needs_attention": false,
+      "source": "rules",
+      "verdict": "unverified"
+    },
+    {
+      "id": "F-002",
+      "rule_id": "MA-NET-002",
+      "title": "Запросы к домену, которого нет в заявке: edge.antdigital.com",
+      "severity": "high",
+      "category": "privacy",
+      "side": "client",
+      "file": "client/scripts/network-doctor.mjs",
+      "line": 35,
+      "evidence": "{ id: 'cdn3', url: 'https://edge.antdigital.com/', what: 'Файлы IDE (CDN)', internal: false },",
+      "impact": "Данные уходят туда, о чём площадка не знает и что не проверяла. Белый список доменов не будет соответствовать коду.",
+      "fix": "Убрать сторонний домен или задекларировать его в заявке с обоснованием.",
+      "related": [],
+      "confidence": 0.95,
+      "confirmed_by": [
+        "rules"
+      ],
+      "needs_attention": false,
+      "source": "rules",
+      "verdict": "unverified"
+    },
+    {
+      "id": "F-003",
+      "rule_id": "MA-NET-002",
+      "title": "Запросы к домену, которого нет в заявке: my-team-ai.example.com",
+      "severity": "high",
+      "category": "privacy",
+      "side": "client",
+      "file": "client/src/shared/api/env.ts",
+      "line": 7,
+      "evidence": "* Пример: 'https://my-team-ai.example.com'",
+      "impact": "Данные уходят туда, о чём площадка не знает и что не проверяла. Белый список доменов не будет соответствовать коду.",
+      "fix": "Убрать сторонний домен или задекларировать его в заявке с обоснованием.",
+      "related": [],
+      "confidence": 0.95,
+      "confirmed_by": [
+        "rules"
+      ],
+      "needs_attention": false,
+      "source": "rules",
+      "verdict": "unverified"
+    },
+    {
+      "id": "F-004",
+      "rule_id": "MA-NET-002",
+      "title": "Запросы к домену, которого нет в заявке: your-api.example.com",
+      "severity": "high",
+      "category": "privacy",
+      "side": "client",
+      "file": "client/tools/catalog.ts",
+      "line": 77,
+      "evidence": "code: \"const res = await platformSdk.share({\\n  title: 'Счёт в «Зерне»',\\n  content: 'Твоя доля — 2 400 ₸',\\n  url: 'https://your-api.example.com/bill/42'\\n});\\n// res.shared, res.channel\",",
+      "impact": "Данные уходят туда, о чём площадка не знает и что не проверяла. Белый список доменов не будет соответствовать коду.",
+      "fix": "Убрать сторонний домен или задекларировать его в заявке с обоснованием.",
+      "related": [],
+      "confidence": 0.95,
+      "confirmed_by": [
+        "rules"
+      ],
+      "needs_attention": false,
+      "source": "rules",
+      "verdict": "unverified"
+    },
+    {
+      "id": "F-005",
+      "rule_id": "MA-NET-002",
+      "title": "Запросы к домену, которого нет в заявке: your-api.example.com",
+      "severity": "high",
+      "category": "privacy",
+      "side": "client",
+      "file": "client/tools/examples/pay-confirm/index.ts",
+      "line": 64,
+      "evidence": "url: `https://your-api.example.com/receipt/${this.data.holdId || this.data.orderId}`",
+      "impact": "Данные уходят туда, о чём площадка не знает и что не проверяла. Белый список доменов не будет соответствовать коду.",
+      "fix": "Убрать сторонний домен или задекларировать его в заявке с обоснованием.",
+      "related": [],
+      "confidence": 0.95,
+      "confirmed_by": [
+        "rules"
+      ],
+      "needs_attention": false,
+      "source": "rules",
+      "verdict": "unverified"
+    },
+    {
+      "id": "F-006",
+      "rule_id": "MA-NET-002",
+      "title": "Запросы к домену, которого нет в заявке: your-api.example.com",
+      "severity": "high",
+      "category": "privacy",
+      "side": "client",
+      "file": "client/tools/examples/states/orders.ts",
+      "line": 22,
+      "evidence": "query: { method: 'GET', url: 'https://your-api.example.com/orders', timeout: 10000 },",
+      "impact": "Данные уходят туда, о чём площадка не знает и что не проверяла. Белый список доменов не будет соответствовать коду.",
+      "fix": "Убрать сторонний домен или задекларировать его в заявке с обоснованием.",
+      "related": [],
+      "confidence": 0.95,
+      "confirmed_by": [
+        "rules"
+      ],
+      "needs_attention": false,
+      "source": "rules",
+      "verdict": "unverified"
+    },
+    {
+      "id": "F-007",
+      "rule_id": "MA-NET-002",
+      "title": "Запросы к домену, которого нет в заявке: httpbin.org",
+      "severity": "high",
+      "category": "privacy",
+      "side": "client",
+      "file": "client/tools/runners.ts",
+      "line": 28,
+      "evidence": "const SAMPLE_IMAGE = 'https://httpbin.org/image/png';",
+      "impact": "Данные уходят туда, о чём площадка не знает и что не проверяла. Белый список доменов не будет соответствовать коду.",
+      "fix": "Убрать сторонний домен или задекларировать его в заявке с обоснованием.",
+      "related": [],
+      "confidence": 0.95,
+      "confirmed_by": [
+        "rules"
+      ],
+      "needs_attention": false,
+      "source": "rules",
+      "verdict": "unverified"
+    },
+    {
+      "id": "F-008",
+      "rule_id": "MA-NET-002",
+      "title": "Запросы к домену, которого нет в заявке: bcc.kz",
+      "severity": "high",
+      "category": "privacy",
+      "side": "client",
+      "file": "client/tools/runners.ts",
+      "line": 44,
+      "evidence": "const res = await platformSdk.share({ title: 'BCC', content: 'Мини-приложение на хакатоне BCC', url: 'https://bcc.kz' });",
+      "impact": "Данные уходят туда, о чём площадка не знает и что не проверяла. Белый список доменов не будет соответствовать коду.",
+      "fix": "Убрать сторонний домен или задекларировать его в заявке с обоснованием.",
+      "related": [],
+      "confidence": 0.95,
+      "confirmed_by": [
+        "rules"
+      ],
+      "needs_attention": false,
+      "source": "rules",
+      "verdict": "unverified"
+    },
+    {
+      "id": "F-009",
+      "rule_id": "MA-NET-002",
+      "title": "Запросы к домену, которого нет в заявке: postman-echo.com",
+      "severity": "high",
+      "category": "privacy",
+      "side": "client",
+      "file": "client/tools/runners.ts",
+      "line": 119,
+      "evidence": "const body = await device.upload('https://postman-echo.com/post', path, { fileType: 'image', formData: { demo: 'bcc' } });",
+      "impact": "Данные уходят туда, о чём площадка не знает и что не проверяла. Белый список доменов не будет соответствовать коду.",
+      "fix": "Убрать сторонний домен или задекларировать его в заявке с обоснованием.",
+      "related": [],
+      "confidence": 0.95,
+      "confirmed_by": [
+        "rules"
+      ],
+      "needs_attention": false,
+      "source": "rules",
+      "verdict": "unverified"
+    },
+    {
+      "id": "F-010",
+      "rule_id": "MA-PII-001",
+      "title": "Персональные данные в логах",
+      "severity": "low",
+      "category": "privacy",
+      "side": "client",
+      "file": "client/cases/t3-platform/pages/consent/index.ts",
+      "line": 39,
+      "evidence": "console.log('[consent]', { user: user.bankUserId, accepted, at: new Date().toISOString() });",
+      "impact": "Телефон и идентификаторы клиента оседают в логах устройства и систем сбора логов.",
+      "fix": "Не логировать персональные данные, маскировать идентификаторы.",
+      "related": [],
+      "confidence": 0.95,
+      "confirmed_by": [
+        "rules"
+      ],
+      "needs_attention": false,
+      "source": "rules",
+      "verdict": "unverified"
+    }
+  ],
+  "submission": {
+    "application_id": "SUB-1008",
+    "partner": "Организаторы хакатона BCC",
+    "app_id": "bcc-hackathon-starter",
+    "app_name": "BCC Hackathon Starter",
+    "version": "1.0.0",
+    "declared_domains": []
+  },
+  "pipeline": [
+    {
+      "name": "inventory",
+      "title": "Инвентаризация пакета",
+      "ms": 10,
+      "note": "файлов: 124, страниц: 19, эндпоинтов: 0, доменов вне заявки: 15"
+    },
+    {
+      "name": "rules",
+      "title": "Правила площадки",
+      "ms": 12,
+      "note": "срабатываний: 19"
+    },
+    {
+      "name": "report",
+      "title": "Отчёт",
+      "ms": 0,
+      "note": "result.json и report.html"
+    }
+  ],
+  "hunters": [],
+  "stats": {
+    "rule_hits": 19,
+    "agent_candidates": 0,
+    "evidence_rejected": 0,
+    "merged": 9,
+    "verifier_confirmed": 0,
+    "verifier_rejected": 0,
+    "verifier_uncertain": 0
+  },
+  "usage": {
+    "deepseek_input": 0,
+    "deepseek_output": 0,
+    "claude_input": 0,
+    "claude_output": 0,
+    "llm_calls": 0
+  }
+}

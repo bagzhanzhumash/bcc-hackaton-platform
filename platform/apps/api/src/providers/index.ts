@@ -1,6 +1,10 @@
 /**
  * Выбор реализаций провайдеров по env:
- *   SECURITY_PROVIDER=mock|http (по умолчанию mock), SECURITY_API_URL, SECURITY_API_TOKEN
+ *   SECURITY_PROVIDER=auto|secgate|mock|http (по умолчанию auto = secgate), SECURITY_API_URL, SECURITY_API_TOKEN
+ *     auto / secgate — SecGate (issue #18): живая проверка через SECGATE_URL для известного кода,
+ *                      иначе проигрывание записи реального ответа SecGate (src/providers/secgate);
+ *     mock           — старый мок ИБ (только для отладки, в сиде и по умолчанию не используется);
+ *     http           — заготовка клиента к сервису по SECURITY_API_URL.
  *   QA_PROVIDER=auto|mock|preflight-qa|http (по умолчанию auto), QA_API_URL, QA_API_TOKEN
  *     auto         — preflight-qa (QA-сервис Диаса, импорт прогона из QA_DIR) для заявок-целей прогона
  *                    (mpaasAppId/h5Url содержит «bcc-hackathon-starter»), остальные — mock;
@@ -11,6 +15,7 @@
 import { HttpQaProvider, HttpSecurityProvider } from './http/index.js';
 import { MockQaProvider, MockSecurityProvider } from './mock/index.js';
 import { AutoQaProvider, PreflightQaProvider } from './preflightQa/index.js';
+import { SecgateSecurityProvider } from './secgate/index.js';
 import type { QaTestProvider, SecurityScanProvider } from './types.js';
 
 export type { QaTestProvider, SecurityScanProvider } from './types.js';
@@ -22,10 +27,11 @@ function requireUrl(name: string): string {
 }
 
 export function createSecurityProvider(): SecurityScanProvider {
-  if ((process.env.SECURITY_PROVIDER ?? 'mock') === 'http') {
-    return new HttpSecurityProvider(requireUrl('SECURITY_API_URL'), process.env.SECURITY_API_TOKEN);
-  }
-  return new MockSecurityProvider();
+  const mode = (process.env.SECURITY_PROVIDER ?? 'auto').trim().toLowerCase();
+  if (mode === 'http') return new HttpSecurityProvider(requireUrl('SECURITY_API_URL'), process.env.SECURITY_API_TOKEN);
+  if (mode === 'mock') return new MockSecurityProvider();
+  if (mode !== 'auto' && mode !== 'secgate') console.warn(`[security] неизвестный SECURITY_PROVIDER=${mode} — используем secgate`);
+  return new SecgateSecurityProvider();
 }
 
 export function createQaProvider(): QaTestProvider {

@@ -1,0 +1,88 @@
+{
+  "scan_id": "S-20261205-110012",
+  "status": "done",
+  "app_id": "clean-h5",
+  "version": "1.4.0",
+  "version_hash": "sha256:fe40fd3edeee500f5bce14f38524f2b1cdcb344e660166368a0a3135e43c0ded",
+  "engine": {
+    "orchestrator": "none",
+    "workers": "none",
+    "rules_version": "2026.12.05",
+    "mode": "rules-only"
+  },
+  "started_at": "2026-12-05T06:00:12.242Z",
+  "finished_at": "2026-12-05T06:00:12.245Z",
+  "risk_score": 0,
+  "verdict_hint": "approve",
+  "inventory": {
+    "files": 2,
+    "lines": 42,
+    "pages": 0,
+    "page_list": [],
+    "size_kb": 1,
+    "domains": [
+      "api.taxigo.demo.bcc.kz"
+    ],
+    "undeclared_domains": [],
+    "my_apis": [],
+    "bridges": [],
+    "server_endpoints": 1,
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/v1/tariffs",
+        "file": "client/main.js",
+        "line": 8
+      }
+    ],
+    "endpoints_from": "client"
+  },
+  "findings": [],
+  "submission": {
+    "application_id": "SUB-1005",
+    "partner": "ТОО «TaxiGo»",
+    "app_id": "clean-h5",
+    "app_name": "TaxiGo",
+    "version": "1.4.0",
+    "declared_domains": [
+      "api.taxigo.demo.bcc.kz"
+    ]
+  },
+  "pipeline": [
+    {
+      "name": "inventory",
+      "title": "Инвентаризация пакета",
+      "ms": 1,
+      "note": "файлов: 2, страниц: 0, эндпоинтов: 1, доменов вне заявки: 0"
+    },
+    {
+      "name": "rules",
+      "title": "Правила площадки",
+      "ms": 1,
+      "note": "срабатываний: 0"
+    },
+    {
+      "name": "report",
+      "title": "Отчёт",
+      "ms": 0,
+      "note": "result.json и report.html"
+    }
+  ],
+  "hunters": [],
+  "stats": {
+    "rule_hits": 0,
+    "agent_candidates": 0,
+    "evidence_rejected": 0,
+    "merged": 0,
+    "verifier_confirmed": 0,
+    "verifier_rejected": 0,
+    "verifier_uncertain": 0
+  },
+  "usage": {
+    "deepseek_input": 0,
+    "deepseek_output": 0,
+    "claude_input": 0,
+    "claude_output": 0,
+    "llm_calls": 0
+  }
+}
