@@ -21,7 +21,7 @@ function headline(run: CheckRun, service: ServiceKind): string {
   const { counts } = serviceStats(run, service);
   const noun = service === 'security'
     ? (n: number) => plural(n, ['критичная уязвимость', 'критичные уязвимости', 'критичных уязвимостей'])
-    : (n: number) => plural(n, ['критичный дефект', 'критичных дефекта', 'критичных дефектов']);
+    : (n: number) => plural(n, ['критичная ошибка', 'критичные ошибки', 'критичных ошибок']);
   if (counts.critical) return `${counts.critical} ${noun(counts.critical)} ${counts.critical === 1 ? 'блокирует' : 'блокируют'} публикацию`;
   if (counts.high) return `Критичных нет, ${counts.high} ${plural(counts.high, ['высокая находка требует', 'высокие находки требуют', 'высоких находок требуют'])} принять риск`;
   const minor = counts.medium + counts.low;
