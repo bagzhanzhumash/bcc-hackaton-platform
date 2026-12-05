@@ -1,0 +1,14 @@
+{
+  "name": "bcc-secgate-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Стенд: запускает уязвимый бэкенд «Зерно» как есть; его БД — PGlite, весь исходящий трафик — через scope-прокси",
+  "scripts": {
+    "target": "node run-target.cjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.0",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

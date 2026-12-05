@@ -1,0 +1,23 @@
+<page-layout title="Корзина" hasBackground="{{true}}" rounded="{{true}}" actionsIsland="{{true}}">
+  <block slot-scope="layoutProps">
+    <flex direction="column" gap="12px" width="100%" wrap="{{false}}">
+      <card size="s" height="auto">
+        <cell-action
+          a:for="{{items}}"
+          a:key="id"
+          title="{{item.title}}"
+          description="{{ { text: item.qty + ' шт.' } }}"
+          rightValue="{{item.price * item.qty}}"
+          rightCurrency="₸"
+        />
+      </card>
+      <title a:if="{{promoPercent}}" size="subtitle" title="Промокод: −{{promoPercent}}%" />
+      <title size="paragraph" title="Итого" caption="{{total}} ₸" />
+    </flex>
+  </block>
+  <view slot="actions">
+    <button-accent size="600" fill="{{true}}" loading="{{paying}}" disabled="{{!total}}" onTap="onPay">
+      Оплатить {{total}} ₸
+    </button-accent>
+  </view>
+</page-layout>
