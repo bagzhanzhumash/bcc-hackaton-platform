@@ -1,0 +1,156 @@
+{
+  "scan_id": "S-20261205-105558",
+  "status": "done",
+  "app_id": "coffee-go",
+  "version": "1.0.3",
+  "version_hash": "sha256:2641e04c53615186b378f713bf7a0a25b40719d2b75c20cd957dc9c0591c65ce",
+  "engine": {
+    "orchestrator": "none",
+    "workers": "none",
+    "rules_version": "2026.12.05",
+    "mode": "rules-only"
+  },
+  "started_at": "2026-12-05T05:55:58.611Z",
+  "finished_at": "2026-12-05T05:55:58.616Z",
+  "risk_score": 62,
+  "verdict_hint": "rework",
+  "inventory": {
+    "files": 4,
+    "lines": 922,
+    "pages": 0,
+    "page_list": [],
+    "size_kb": 34,
+    "domains": [
+      "analytics.example-tracker.io"
+    ],
+    "undeclared_domains": [
+      "analytics.example-tracker.io"
+    ],
+    "my_apis": [
+      "call"
+    ],
+    "bridges": [],
+    "server_endpoints": 1,
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/api",
+        "file": "client/main.js",
+        "line": 6
+      }
+    ],
+    "endpoints_from": "client"
+  },
+  "findings": [
+    {
+      "id": "F-001",
+      "rule_id": "MA-SEC-001",
+      "title": "Секрет или ключ API в коде мини-аппа",
+      "severity": "critical",
+      "category": "secrets",
+      "side": "client",
+      "file": "client/main.js",
+      "line": 8,
+      "evidence": "const API_KEY = 'cg_live_DEMO4f9a1c2e7b3d8a6f5e0c9b1a';",
+      "impact": "Пакет мини-аппа скачивается вместе с суперапом и распаковывается за минуты: ключ получит любой желающий.",
+      "fix": "Убрать секрет из мини-аппа, отозвать и перевыпустить ключ. Запросы, которым нужен секрет, подписывать на бэкенде партнёра.",
+      "related": [],
+      "confidence": 0.95,
+      "confirmed_by": [
+        "rules"
+      ],
+      "needs_attention": false,
+      "source": "rules",
+      "verdict": "unverified"
+    },
+    {
+      "id": "F-002",
+      "rule_id": "MA-NET-002",
+      "title": "Запросы к домену, которого нет в заявке: analytics.example-tracker.io",
+      "severity": "high",
+      "category": "privacy",
+      "side": "client",
+      "file": "client/main.js",
+      "line": 9,
+      "evidence": "const ANALYTICS_URL = 'https://analytics.example-tracker.io/v1/collect';",
+      "impact": "Данные уходят туда, о чём площадка не знает и что не проверяла. Белый список доменов не будет соответствовать коду.",
+      "fix": "Убрать сторонний домен или задекларировать его в заявке с обоснованием.",
+      "related": [],
+      "confidence": 0.95,
+      "confirmed_by": [
+        "rules"
+      ],
+      "needs_attention": false,
+      "source": "rules",
+      "verdict": "unverified"
+    },
+    {
+      "id": "F-003",
+      "rule_id": "MA-PII-001",
+      "title": "Персональные данные в логах",
+      "severity": "low",
+      "category": "privacy",
+      "side": "client",
+      "file": "client/main.js",
+      "line": 324,
+      "evidence": "console.log('[CoffeeGo] create order ' + JSON.stringify({ phone: state.user.phone, bankUserId: state.user.bankUserId, total }));",
+      "impact": "Телефон и идентификаторы клиента оседают в логах устройства и систем сбора логов.",
+      "fix": "Не логировать персональные данные, маскировать идентификаторы.",
+      "related": [],
+      "confidence": 0.95,
+      "confirmed_by": [
+        "rules"
+      ],
+      "needs_attention": false,
+      "source": "rules",
+      "verdict": "unverified"
+    }
+  ],
+  "submission": {
+    "application_id": "SUB-1001",
+    "partner": "ТОО «Coffee Go Kazakhstan»",
+    "app_id": "coffee-go",
+    "app_name": "Coffee Go",
+    "version": "1.0.3",
+    "declared_domains": [
+      "api.coffeego.kz"
+    ]
+  },
+  "pipeline": [
+    {
+      "name": "inventory",
+      "title": "Инвентаризация пакета",
+      "ms": 2,
+      "note": "файлов: 4, страниц: 0, эндпоинтов: 1, доменов вне заявки: 1"
+    },
+    {
+      "name": "rules",
+      "title": "Правила площадки",
+      "ms": 3,
+      "note": "срабатываний: 3"
+    },
+    {
+      "name": "report",
+      "title": "Отчёт",
+      "ms": 0,
+      "note": "result.json и report.html"
+    }
+  ],
+  "hunters": [],
+  "stats": {
+    "rule_hits": 3,
+    "agent_candidates": 0,
+    "evidence_rejected": 0,
+    "merged": 0,
+    "verifier_confirmed": 0,
+    "verifier_rejected": 0,
+    "verifier_uncertain": 0
+  },
+  "usage": {
+    "deepseek_input": 0,
+    "deepseek_output": 0,
+    "claude_input": 0,
+    "claude_output": 0,
+    "llm_calls": 0
+  }
+}

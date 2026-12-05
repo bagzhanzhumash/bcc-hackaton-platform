@@ -17,7 +17,8 @@ test('p1. заявки в левой панели: переход к заявк�
   await expect(rail.getByTestId('rail-SUB-1008')).toHaveAttribute('aria-current', 'page');
   await expect(page.getByTestId('status-track')).toContainText('Ревью банка');
   await expect(page.getByTestId('svc-status-qa')).toContainText('Блокирует публикацию');
-  await expect(page.getByTestId('svc-status-security')).toContainText('Без замечаний');
+  // ИБ (запись SecGate hackathon-starter): 9 высоких без критичных — нужно принять риск
+  await expect(page.getByTestId('svc-status-security')).toContainText('Нужно принять риск');
   await page.getByTestId('svc-status-qa').click();
   await expect(page.getByTestId('tab-qa')).toBeVisible();
 });
@@ -26,9 +27,10 @@ test('p2. слайд ИБ и QA: вердикт крупно, клетки пр�
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/reviewer/submissions/SUB-1001/slide/security');
   const sec = page.getByTestId('slide-security');
-  await expect(sec).toContainText('3 критичные уязвимости блокируют публикацию');
-  await expect(sec).toContainText('22 из 26');
-  await expect(sec.locator('.ct-tile--critical')).toHaveCount(3 + 1); // три клетки + легенда
+  // ИБ — ответ SecGate по Coffee Go 1.0.3: ключ API в main.js (critical), незаявленный домен (high), ПДн в логах (low)
+  await expect(sec).toContainText('1 критичная уязвимость блокирует публикацию');
+  await expect(sec).toContainText('14 из 17');
+  await expect(sec.locator('.ct-tile--critical')).toHaveCount(1 + 1); // одна клетка + легенда
   await expect(page.getByTestId('reviewer-rail')).toHaveCount(0);
 
   await page.goto('/reviewer/submissions/SUB-1008/slide/qa');

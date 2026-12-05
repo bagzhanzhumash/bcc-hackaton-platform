@@ -2,14 +2,17 @@
  * Сидовые данные (демо). Даты — относительно текущего времени сервера.
  * Первые три заявки принадлежат DEMO_PARTNER. SUB-1006 стоит в auto_check — её прогон запускается вживую при старте.
  * Все данные демонстрационные: домены *.demo.bcc.kz, логины demo-*, без реальных ПДн.
- * SUB-1008 «BCC Hackathon Starter» — реальный прогон QA-сервиса Диаса (QA_DIR, issue #13) + мок ИБ;
+ * ИБ во всех прогонах — ответы SecGate (issue #18): записи реальных сканов из providers/secgate/recordings,
+ * выбор записи по заявке — providers/secgate/select.ts (таблица в apps/api/README.md). Мок ИБ в сиде не используется.
+ * QA — мок по профилю; SUB-1008 «BCC Hackathon Starter» — реальный прогон QA-сервиса Диаса (QA_DIR, issue #13);
  * если каталог QA недоступен, заявка пропускается с предупреждением.
  */
 import type { CheckRun, ReviewDecision, StatusEvent, Submission } from '@preflight/shared';
 import { DEMO_PARTNER, VERDICT_LABEL } from '@preflight/shared';
 import { addDays, ago, iso, isoDate } from './lib/util.js';
-import { simulateCompleted } from './providers/mock/index.js';
+import { simulateQaCompleted } from './providers/mock/index.js';
 import { simulateQaImportCompleted, tryLoadQaRun, type QaRunData } from './providers/preflightQa/index.js';
+import { simulateSecgateCompleted } from './providers/secgate/index.js';
 import { SEED_PROFILES, type FindingProfile } from './providers/mock/profiles.js';
 import { bySeverity, computeCounts, computeVerdict } from './services/verdict.js';
 import { SEED_VERSION, hashPassword, type DbShape } from './store.js';
@@ -19,7 +22,9 @@ const REVIEWER = 'Проверяющий BCC (демо)';
 function makeRun(sub: Submission, version: string, number: number, startedAt: number, profile: FindingProfile): CheckRun {
   const id = `RUN-${sub.id.replace(/^SUB-/, '')}-${number}`;
   const ctx = { runId: id, runNumber: number, startedAt: new Date(startedAt), isResubmission: false };
-  const { security, qa, totalMs } = simulateCompleted(sub, version, ctx, profile);
+  const { qa, totalMs: qaMs } = simulateQaCompleted(sub, version, ctx, profile);
+  const { status: security, totalMs: secMs } = simulateSecgateCompleted(sub, version, id, startedAt);
+  const totalMs = Math.max(qaMs, secMs);
   const checks = [...security.checks, ...qa.checks];
   const findings = [...security.findings, ...qa.findings].sort(bySeverity);
   const progress = [security.progress, qa.progress];
@@ -84,7 +89,7 @@ function starterScenarios(qa: QaRunData): string {
   return [...picked.slice(0, 12), `…и другие — всего сценариев в прогоне QA: ${total}.`].join('\n');
 }
 
-/** SUB-1008 «BCC Hackathon Starter»: прогон завершён с реальными данными QA Диаса + мок ИБ (чисто). */
+/** SUB-1008 «BCC Hackathon Starter»: прогон завершён с реальными данными QA Диаса + запись SecGate hackathon-starter. */
 function starterSubmission(qa: QaRunData, now: number): { sub: Submission; run: CheckRun } {
   const s = base({
     id: 'SUB-1008',
@@ -110,8 +115,7 @@ function starterSubmission(qa: QaRunData, now: number): { sub: Submission; run: 
   const probe = simulateQaImportCompleted(qa, id, 0);
   const startedAt = finishedQa - probe.totalMs;
   const { status: qaStatus } = simulateQaImportCompleted(qa, id, startedAt);
-  const ctx = { runId: id, runNumber: 1, startedAt: new Date(startedAt), isResubmission: false };
-  const { security, totalMs: secMs } = simulateCompleted(s, version, ctx, SEED_PROFILES.clean);
+  const { status: security, totalMs: secMs } = simulateSecgateCompleted(s, version, id, startedAt);
   const checks = [...security.checks, ...qaStatus.checks];
   const findings = [...security.findings, ...qaStatus.findings].sort(bySeverity);
   const progress = [security.progress, qaStatus.progress];
@@ -174,7 +178,7 @@ export function buildSeed(now = Date.now()): DbShape {
       ev(ago({ days: 3, hours: 2 }, now), 'draft', 'partner', 'Черновик заявки создан'),
       ev(t6, 'auto_check', 'partner', 'Заявка подана: версия 1.0.2'),
       autoDone(r6),
-      ev(ago({ days: 2, hours: 4 }, now), 'changes_requested', 'reviewer', 'Возвращена на доработку: запросы без шифрования, ключ API в бандле, клиент видит чужие заказы.'),
+      ev(ago({ days: 2, hours: 4 }, now), 'changes_requested', 'reviewer', 'Возвращена на доработку: ключ API в коде мини-приложения, данные уходят на незаявленный домен аналитики, телефон клиента пишется в журнал.'),
       ev(t7, 'auto_check', 'partner', 'Подана версия 1.0.3: Перевели запросы меню на HTTPS, обновили экран корзины.'),
       autoDone(r7),
     ];
@@ -202,14 +206,14 @@ export function buildSeed(now = Date.now()): DbShape {
     s.versions = [{ version: '2.0.0', submittedAt: iso(t), changelog: 'Первая версия для супераппа BCC.', runId: r.id }];
     const decidedAt = ago({ days: 1, hours: 2 }, now);
     const comment =
-      'Оплата подтверждается без проверки статуса платежа на сервере — это блокер. Также пакет больше 4 МБ, а статус «платёж в обработке» показывается как ошибка. Исправьте и подайте новую версию до срока.';
+      'Секретный ключ API лежит в коде мини-приложения — это блокер. Также запросы уходят на домен аналитики, которого нет в заявке, а статус «платёж в обработке» показывается как ошибка. Исправьте и подайте новую версию до срока.';
     const decision: ReviewDecision = {
       outcome: 'changes_requested',
       reviewer: REVIEWER,
       decidedAt: iso(decidedAt),
       runId: r.id,
       comment,
-      internalNote: 'Партнёр обещал серверную сверку к следующему релизу. При повторе SEC-016 — рассмотреть REPEATED_CRITICAL.',
+      internalNote: 'Партнёр обещал перенести ключ на сервер к следующему релизу. При повторе SecGate MA-SEC-001 — рассмотреть REPEATED_CRITICAL.',
       acceptedRisks: [],
       resubmitDeadline: isoDate(addDays(now, 6)),
     };
@@ -248,17 +252,17 @@ export function buildSeed(now = Date.now()): DbShape {
       reviewer: REVIEWER,
       decidedAt: iso(decidedAt),
       runId: r.id,
-      comment: 'Одобрено. Отключите TLS 1.1 и продлите сертификат до указанного срока.',
-      internalNote: 'Риск MITM низкий: TLS 1.2 поддерживается, TLS 1.1 выключат на балансировщике.',
+      comment: 'Одобрено. Переведите служебный запрос с HTTP на HTTPS до указанного срока.',
+      internalNote: 'Риск перехвата низкий: по HTTP уходит служебный запрос без ПДн и токенов (SecGate MA-NET-001), партнёр переведёт его на HTTPS.',
       acceptedRisks: [
-        { findingId: high.id, justification: 'TLS 1.2 уже поддерживается; партнёр отключит TLS 1.1 и продлит сертификат в течение месяца.', fixDeadline: isoDate(addDays(now, 22)) },
+        { findingId: high.id, justification: 'По HTTP уходит только служебный запрос без персональных данных; партнёр переведёт его на HTTPS в течение месяца.', fixDeadline: isoDate(addDays(now, 22)) },
       ],
     };
     s.history = [
       ev(ago({ days: 7, hours: 1 }, now), 'draft', 'partner', 'Черновик заявки создан'),
       ev(t, 'auto_check', 'partner', 'Заявка подана: версия 1.1.0'),
       autoDone(r),
-      ev(decidedAt, 'approved', 'reviewer', 'Одобрена с принятым риском (1): Отключите TLS 1.1 и продлите сертификат до указанного срока.'),
+      ev(decidedAt, 'approved', 'reviewer', 'Одобрена с принятым риском (1): Переведите служебный запрос с HTTP на HTTPS до указанного срока.'),
       ev(ago({ days: 4, hours: 20 }, now), 'published', 'partner', 'Опубликована в суперапп BCC'),
     ];
     s.status = 'published';
@@ -357,7 +361,7 @@ export function buildSeed(now = Date.now()): DbShape {
       decidedAt: iso(decidedAt),
       runId: r.id,
       comment: 'Выдача займов требует лицензии АРРФР, которая не подтверждена. Повторная подача возможна новой заявкой после получения лицензии и согласования с менеджером партнёрской программы.',
-      internalNote: 'Совокупность критичных находок (подмена клиента, данные карты) и отсутствие лицензии. Передано в антифрод (демо).',
+      internalNote: 'Совокупность критичных находок SecGate (сессия по bankUserId из запроса, SQL-инъекция, ключ в коде) и отсутствие лицензии. Передано в антифрод (демо).',
       acceptedRisks: [],
       reasonCode: 'UNLICENSED_ACTIVITY',
     };
